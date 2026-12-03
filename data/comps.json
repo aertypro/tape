@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-02",
+ "asof": "2026-12-03",
  "groups": [
   {
    "name": "AI accelerators & CPUs",
@@ -89,14 +89,24 @@
    "eps_fwd": 17.607,
    "eps_fwd_30d": 15.856,
    "fwd_label": "FY Dec 2027",
-   "est_up30": 35,
-   "est_down30": 3,
-   "est_n": 49,
+   "est_up30": 35.0,
+   "est_down30": 3.0,
+   "est_n": 49.0,
    "note": "EBITDA uses trailing operating income plus FY2025 depreciation and amortization (quarterly D&A not tagged). Debt excludes any current portion not tagged in the latest 10-Q.",
    "src": [
     "https://data.sec.gov/api/xbrl/companyconcept/CIK0000002488/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json",
     "Alpha Vantage EARNINGS_ESTIMATES"
-   ]
+   ],
+   "est_asof": "2026-12-03"
+  },
+  "AVGO": {
+   "eps_fwd": 19.3265,
+   "eps_fwd_30d": 19.3977,
+   "est_up30": 2.0,
+   "est_down30": 0.0,
+   "est_n": 50.0,
+   "fwd_label": "FY Oct 2027",
+   "est_asof": "2026-12-03"
   }
  }
 }

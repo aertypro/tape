@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tape · US Markets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
+<style>
+/* VOICE: a working trader's screen — terse, dense, exact, no decoration.
+   IDEA: a command-line market terminal: type a function, get a panel.
+   PICTURE: the live command bar + Treasury curve and S&P weekly path on the overview.
+   COLOUR and TYPE: graphite ground, white ink, one orange pointer; green/red only for direction. Geist + Geist Mono.
+   LAYOUT: command bar and function keys on top, a ruled grid of panels below; stacks to one column on phones. */
+/* Graphite pro: always dark, frosted panels, one warm orange highlight. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--bg:#0a0b0d;--panel:rgba(24,26,30,.72);--solid:#15171a;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+--ink:#e9ebee;--dim:#7d838d;--acc:#ff6a1a;--glow:rgba(255,106,26,.35);
+--up:#34d17f;--dn:#ff5a52}
+html{background:var(--bg)}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(255,106,26,.07),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(90,110,140,.08),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15px/1.45 Geist,"Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+.mono,td.n,.px{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:rgba(10,11,13,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding:10px max(2vw,12px)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.01em}.brand b{color:var(--acc)}
+.asof{color:var(--dim);font-size:13px}
+form.cmd{flex:1 1 320px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+form.cmd:focus-within{border-color:var(--acc)}
+form.cmd span{color:var(--acc);font:700 16px "Geist Mono",monospace}
+#cmd{flex:1;border:0;background:none;color:var(--ink);font:500 16px "Geist Mono",monospace;padding:11px 0;outline:none;text-transform:uppercase}
+#cmd::placeholder{text-transform:none;color:var(--dim)}
+form.cmd button{border:0;background:var(--acc);color:#fff;font:700 13px Geist,system-ui,sans-serif;padding:7px 12px;border-radius:4px;cursor:pointer;min-height:34px}
+#msg{font-size:13px;color:var(--dim);margin-top:6px;min-height:18px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:8px 11px;font:500 13px "Geist Mono",monospace;min-height:36px}
+nav a kbd{color:var(--dim);font:inherit;margin-right:5px}
+nav a[aria-current=page]{border-color:var(--acc);color:var(--acc)}
+main{padding:12px max(2vw,12px) 40px;display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr));max-width:1600px;margin:0 auto}
+.p{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.6);border-radius:12px;padding:12px 14px;grid-column:span 4}
+.p.w6{grid-column:span 6}.p.w8{grid-column:span 8}.p.w12{grid-column:1/-1}
+.p h2{margin:0 0 8px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;color:var(--dim)}
+.p h2 b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--dim);font-weight:500;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+td.t{font-weight:700;font-family:"Geist Mono",monospace}
+.sub{display:block;font-size:12px;color:var(--dim);font-family:Geist,system-ui,sans-serif;font-weight:400}
+.up{color:var(--up)}.dn{color:var(--dn)}.flat{color:var(--dim)}
+.big{font:700 clamp(28px,4vw,44px)/1.05 "Geist Mono",monospace;letter-spacing:-.02em}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.kv div{border-top:1px solid var(--line);padding-top:6px}.kv small{display:block;color:var(--dim);font-size:12px}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px "Geist Mono",monospace;fill:var(--dim)}
+ul.news{list-style:none;margin:0;padding:0}ul.news li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:62px 1fr;gap:8px}
+ul.news li:last-child{border:0}ul.news time{font:12px "Geist Mono",monospace;color:var(--acc)}
+.note{font-size:12px;color:var(--dim);margin:8px 0 0}
+.tag{font:500 11px "Geist Mono",monospace;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--dim)}
+.ask textarea{width:100%;min-height:70px;font:16px Geist,system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px}
+.ask textarea:focus{outline:2px solid var(--acc)}
+.btn{border:1px solid var(--acc);background:none;color:var(--acc);font:700 13px Geist,system-ui,sans-serif;border-radius:4px;padding:9px 14px;cursor:pointer;min-height:40px}
+.ans{white-space:pre-wrap;margin-top:10px;font-size:15px;line-height:1.55}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:6px 10px;font:13px Geist,system-ui,sans-serif;cursor:pointer;min-height:34px}
+.live{display:inline-flex;align-items:center;gap:5px;font:500 11px "Geist Mono",monospace;color:var(--up)}.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.live.off{color:var(--dim)}.err{color:var(--dn);font-size:13px;margin:6px 0 0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.budget{font:12px "Geist Mono",monospace;color:var(--dim)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 7px;font:12px "Geist Mono",monospace;white-space:nowrap;display:none;z-index:2}
+details{font-size:13px;color:var(--dim)}details a{color:var(--dim)}
+.hide{display:none!important}
+.frtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.frtab{flex:1 0 150px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 10px;cursor:pointer;font:500 13px Geist,system-ui,sans-serif;min-height:44px}
+.frtab[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
+.trk{display:flex;gap:3px;margin:6px 0 3px}.trk i{flex:1;height:5px;background:var(--line);border-radius:1px}.trk i.on{background:var(--dim)}.trk i.cur{background:var(--acc)}
+.node{border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.node.done{background:var(--bg)}.node.now{border:2px solid var(--acc)}.node.ahead{border-style:dashed}
+.nh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:10px 12px;cursor:pointer}
+.nh:focus-visible{outline:2px solid var(--acc)}
+.num{grid-row:span 3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px "Geist Mono",monospace;border:1px solid var(--line)}
+.done .num{background:var(--dim);color:var(--bg);border-color:var(--dim)}.now .num{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nt{font-weight:700;font-size:15px}.ns,.nm{grid-column:2;font-size:12px;color:var(--dim)}.nm b{color:var(--acc)}
+.chev{grid-row:1;grid-column:3;font:12px "Geist Mono",monospace;color:var(--dim)}
+.nb{padding:0 12px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.slot{background:var(--bg);border-radius:4px;padding:8px}.done .slot{background:var(--panel)}
+.slot h4{margin:0 0 6px;font:600 12px "Geist Mono",monospace;color:var(--dim)}
+.slot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.it{border:1px solid var(--line);border-radius:4px;background:var(--panel);font-size:13px}
+.done .it{background:var(--bg)}
+.it>button{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 9px;cursor:pointer}
+.it>button:focus-visible{outline:2px solid var(--acc)}
+.it b{display:block;margin:2px 0;font-weight:600}
+.ex{padding:0 9px 9px;line-height:1.5}.ex h5{margin:8px 0 2px;font:600 11px "Geist Mono",monospace;color:var(--dim)}.ex p{margin:0}.ex a{color:var(--ink)}
+.ex ul{margin:2px 0 0;padding-left:16px}
+.kd{font:11px "Geist Mono",monospace;color:var(--dim)}
+.vb{font:10px "Geist Mono",monospace;border-radius:3px;padding:1px 4px;margin-left:6px;border:1px solid var(--line);color:var(--dim)}
+.vb.corrected{border-color:var(--acc);color:var(--acc)}.vb.unverified{border-color:var(--dn);color:var(--dn)}.vb.verified{border-color:var(--up);color:var(--up)}
+.conn{position:relative;height:50px}.conn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.conn path{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.gate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1px 10px;font:12px "Geist Mono",monospace;color:var(--dim);white-space:nowrap}
+#p-frs td:last-child{display:none}
+
+/* comps */
+.cflag{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:6px;border-radius:50%;background:rgba(240,180,41,.18);color:#f0b429;font:700 10px Geist,system-ui,sans-serif;vertical-align:2px;cursor:help}
+
+table.comps th{white-space:nowrap}.thb{all:unset;cursor:pointer;color:inherit;font:inherit}.thb:focus-visible{outline:2px solid var(--acc)}
+table.comps tr.grp td{font:600 12px Geist,"Noto Sans TC",system-ui,sans-serif;color:var(--acc);padding-top:14px;border-bottom:1px solid var(--line2)}
+table.comps tr.medr td{color:var(--dim);font-style:italic;border-bottom:1px solid var(--line2)}
+.rbar{display:inline-block;position:relative;width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(255,90,82,.35),rgba(255,255,255,.08),rgba(52,209,127,.35));vertical-align:middle}
+.rbar i{position:absolute;top:-3px;width:3px;height:12px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.4)}
+/* cargo map */
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:#0a0c0f;border:1px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:360px}
+.mapbox .hit{cursor:pointer}
+.mapbox svg{cursor:grab;user-select:none;-webkit-user-select:none}.mapbox svg:active{cursor:grabbing}
+.mapbox svg:not(.zin) .mlab.opt{display:none}
+.mzc{position:absolute;left:10px;top:10px;display:flex;gap:4px;align-items:center}.mzc.r{left:auto;right:10px}
+.mzc button{min-width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);background:rgba(21,23,26,.85);color:var(--ink);font:600 16px Geist,"Noto Sans TC",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.mzc button.wide{font-size:12px;padding:0 10px}.mzc button:hover{border-color:rgba(255,106,26,.6)}
+#mzlvl{font:12px "Geist Mono",monospace;color:var(--dim);margin-left:4px}
+.mzhint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(21,23,26,.92);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.mzhint.on{opacity:1}
+.mapbox:fullscreen{border-radius:0;width:100vw;height:100vh;background:#0a0c0f}.mapbox:fullscreen svg{height:100%!important}
+.mlab{font:600 11px Geist,"Noto Sans TC",system-ui,sans-serif;fill:#e9ebee;paint-order:stroke;stroke:#0c0e11;stroke-width:3px}
+.chipb{min-height:30px;padding:2px 10px;border-radius:14px;border:1px solid var(--line2);background:var(--solid);color:var(--dim);font:500 12px Geist,"Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.chipb[aria-pressed=true]{color:var(--ink);border-color:rgba(255,106,26,.55);background:rgba(255,106,26,.1)}
+.mlegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:12px;color:var(--dim)}
+.mlegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.mlegend i.ln{width:18px;height:3px;border-radius:2px;background:var(--acc);vertical-align:3px}.mlegend i.tw{background:#5ec8e5}.mlegend i.al{background:#ff5a52}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto 70px;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.mrow .mono{text-align:right}.mrow:hover{background:rgba(255,255,255,.03)}
+.mh{font-size:12px;color:var(--dim);margin:12px 0 4px}
+.srcl{margin:0;padding-left:18px;font-size:13px;line-height:1.7}.srcl a{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+.mapbox .flow{stroke-dasharray:2 18;stroke-linecap:round;animation:flowa 2.4s linear infinite}
+.mapbox .flow.tw{stroke-dasharray:2 14;animation-duration:1.8s}
+.mapbox .pulse{animation:pulsea 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flowa{to{stroke-dashoffset:-40}}@keyframes pulsea{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}}
+@media(prefers-reduced-motion:reduce){.mapbox .flow{display:none}}
+
+.sig{font:700 13px "Geist Mono",monospace}.sig.advancing{color:var(--up)}.sig.stalling{color:var(--dn)}.sig.steady{color:var(--dim)}
+
+/* graphite polish */
+form.cmd{background:var(--solid);border-color:var(--line2);border-radius:10px}
+form.cmd:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
+form.cmd button{background:linear-gradient(180deg,#ff7d33,#f25a0c);border-radius:7px;box-shadow:0 4px 14px -4px var(--glow)}
+nav a{background:rgba(255,255,255,.03);border-color:var(--line);border-radius:8px;transition:background .15s,border-color .15s}
+nav a:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
+nav a[aria-current=page]{background:rgba(255,106,26,.1);border-color:rgba(255,106,26,.5);box-shadow:0 0 18px -6px var(--glow)}
+.btn{border-color:rgba(255,106,26,.55);background:rgba(255,106,26,.06);border-radius:8px;transition:background .15s,box-shadow .15s}
+.btn:hover{background:rgba(255,106,26,.14);box-shadow:0 0 16px -6px var(--glow)}
+th{border-bottom-color:var(--line2)}
+tr.click:hover td{background:rgba(255,255,255,.035)}
+.chips button,.ask textarea,select{background:var(--solid)!important;border-color:var(--line2)!important}
+.big{background:linear-gradient(180deg,#fff,#b9bec6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big span{-webkit-text-fill-color:initial}
+.tip{background:rgba(21,23,26,.92);backdrop-filter:blur(8px);border-color:var(--line2);border-radius:6px}
+.frtab{background:rgba(255,255,255,.025);border-radius:10px;transition:background .15s,border-color .15s}
+.frtab:hover{background:rgba(255,255,255,.06);border-color:var(--line2)}
+.frtab[aria-current=true]{background:rgba(255,106,26,.07);border-color:rgba(255,106,26,.55);box-shadow:0 0 22px -8px var(--glow)}
+.trk i{background:rgba(255,255,255,.08)}.trk i.on{background:#4a4f57}.trk i.cur{background:linear-gradient(90deg,#ff8a45,#ff5a0a);box-shadow:0 0 8px var(--glow)}
+.node{background:rgba(255,255,255,.025);border-color:var(--line);border-radius:10px}
+.node.done{background:rgba(255,255,255,.012)}
+.node.ahead{border-color:rgba(255,255,255,.1)}
+.node.now{border:1px solid rgba(255,106,26,.6);background:linear-gradient(180deg,rgba(255,106,26,.08),rgba(255,106,26,.015) 60%);box-shadow:0 0 0 1px rgba(255,106,26,.15),0 12px 40px -14px var(--glow)}
+.now .num{background:linear-gradient(180deg,#ff8a45,#f25a0c);box-shadow:0 0 14px var(--glow)}
+.done .num{background:#3a3e45;color:#cfd3d9;border-color:#3a3e45}
+.slot,.done .slot{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:8px}
+.it,.done .it{background:var(--solid);border-color:var(--line);border-radius:8px;transition:border-color .15s}
+.it:hover{border-color:var(--line2)}
+.gate{background:var(--solid);border-color:var(--line2)}
+::selection{background:rgba(255,106,26,.35)}
+::-webkit-scrollbar{height:8px;width:10px}::-webkit-scrollbar-thumb{background:#2a2d33;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:1000px){.p,.p.w6,.p.w8{grid-column:span 6}}
+@media(max-width:680px){.p,.p.w6,.p.w8,.p.w12{grid-column:1/-1}table{font-size:13px}.asof{width:100%}}
+@media(prefers-reduced-motion:no-preference){main:not(.ready) .p{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">TAPE<b>›</b>US</div>
+    <form class="cmd" id="cmdform" autocomplete="off">
+      <span>›</span>
+      <input id="cmd" aria-label="Command" placeholder="Type a function or ticker — TOP, NVDA, RATES, ECO, ASK…" spellcheck="false">
+      <button type="submit">GO</button>
+    </form>
+    <button id="langbtn" class="btn" type="button" style="min-height:36px;padding:6px 12px" aria-label="切換為繁體中文">繁中</button>
+    <div class="asof mono"><span id="gfst" class="live off">Google Finance: connecting</span> · <span id="livest" class="live off">Alpha Vantage: checking</span> · <span id="budget" class="budget"></span></div>
+  </div>
+  <div id="msg" aria-live="polite">Press <b>/</b> to type. <b>HELP</b> lists every function.</div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+
+<script>
+{
+const D={
+ asof:"2026-11-27",
+ idx:[
+  {t:"SPX",n:"S&P 500",px:7297.49,ch:114.71,pc:1.60,wk:5.6,ytd:6.6},
+  {t:"INDU",n:"Dow Jones Industrial Avg",px:50774.94,ch:591.99,pc:1.18,wk:5.5,ytd:5.6},
+  {t:"CCMP",n:"Nasdaq Composite",px:24129.50,ch:543.70,pc:2.31,wk:6.7,ytd:3.8},
+  {t:"RTY",n:"Russell 2000",px:2750.30,ch:46.24,pc:1.71,wk:6.5,ytd:10.8},
+  {t:"VIX",n:"Cboe Volatility Index",px:24.57,ch:null,pc:null,wk:null,ytd:null}],
+ spxWeekly:[["6 Nov",7376.86],["13 Nov",7561.67],["20 Nov",6910.39],["27 Nov",7297.49]],
+ eq:[
+  {t:"NVDA",n:"Nvidia",px:150.49,pc:0.80,note:"Down about 26% in November (from $204.64 on 30 Oct). Jensen Huang resigned as CEO and was reinstated by the board 11 days later; the stock rallied Monday on the news, then gave much of it back."},
+  {t:"AAPL",n:"Apple",px:358.54,pc:0.83},
+  {t:"AMZN",n:"Amazon",px:254.12,pc:3.96,note:"Led Dow advancers on Friday."},
+  {t:"META",n:"Meta Platforms",px:628.96,pc:3.13},
+  {t:"TSLA",n:"Tesla",px:400.00,pc:5.22,note:"Rose after a German antitrust filing showed it plans to buy assets of machine maker EMAG, which makes equipment for humanoid-robot parts."},
+  {t:"MSFT",n:"Microsoft",px:null,pc:0.60},
+  {t:"GOOGL",n:"Alphabet",px:null,pc:0.68},
+  {t:"AVGO",n:"Broadcom",px:null,pc:3.82},
+  {t:"ORCL",n:"Oracle",px:null,pc:3.13},
+  {t:"MU",n:"Micron Technology",px:null,pc:7.60},
+  {t:"MRVL",n:"Marvell Technology",px:null,pc:7.34},
+  {t:"JPM",n:"JPMorgan Chase",px:322.96,pc:1.96},
+  {t:"SPY",n:"SPDR S&P 500 ETF",px:728.32,pc:1.62},
+  {t:"QQQ",n:"Invesco QQQ (Nasdaq-100)",px:650.99,pc:2.69,wk:6.99,tech:{"20-day avg":663.51,"50-day avg":705.73,"200-day avg":683.69,"RSI (14)":44.0},note:"Closed below its 20-, 50- and 200-day averages."}],
+ rates:[
+  {t:"FF",n:"Fed funds target",v:"3.75–4.00",x:0,y:3.875,ch:"held 28 Oct"},
+  {t:"2Y",n:"2-year Treasury",v:"4.72",x:2,y:4.72,ch:"+7 bp wk"},
+  {t:"10Y",n:"10-year Treasury",v:"4.93",x:10,y:4.93,ch:"+8 bp day"},
+  {t:"30Y",n:"30-year Treasury",v:"5.33",x:30,y:5.33,ch:"flat wk"}],
+ fx:[
+  {t:"DXY",n:"US Dollar Index",px:104.01,pc:0.33,note:"Off Monday's 19-month high near 104.5"},
+  {t:"EURUSD",n:"Euro / US dollar",px:1.0939,pc:null},
+  {t:"GBPUSD",n:"Pound / US dollar",px:1.3096,pc:null}],
+ cmdty:[
+  {t:"CL",n:"WTI crude (Jan), settle",px:83.08,pc:-0.72,u:"$/bbl"},
+  {t:"CO",n:"Brent crude, settle",px:95.44,pc:null,u:"$/bbl"},
+  {t:"GC",n:"Gold (futures)",px:3675,pc:2.9,u:"$/oz"},
+  {t:"SI",n:"Silver (Dec), settle",px:null,pc:7.76,u:"$/oz"},
+  {t:"HG",n:"Copper",px:5.60,pc:5.03,u:"$/lb"},
+  {t:"XBT",n:"Bitcoin",px:59845,pc:-1.1,u:"$"}],
+ eco:[
+  {d:"Tue 1 Dec",tm:"10:00",e:"ISM Manufacturing PMI (Nov)",s:"usual timing"},
+  {d:"Wed 2 Dec",tm:"8:15",e:"ADP private payrolls (Nov)",s:"usual timing"},
+  {d:"Thu 3 Dec",tm:"8:30",e:"Initial jobless claims",s:"usual timing"},
+  {d:"Thu 3 Dec",tm:"10:00",e:"ISM Services PMI (Nov)",s:"usual timing"},
+  {d:"Fri 4 Dec",tm:"8:30",e:"Employment Situation (Nov payrolls)",s:"BLS",hot:1},
+  {d:"Tue 8 Dec",tm:"8:30",e:"Productivity & Costs, Q3 revised",s:"BLS"},
+  {d:"8–9 Dec",tm:"",e:"FOMC meeting — decision Wed 9 Dec",s:"Fed",hot:1},
+  {d:"Thu 10 Dec",tm:"8:30",e:"Consumer Price Index (Nov)",s:"BLS",hot:1},
+  {d:"Tue 15 Dec",tm:"8:30",e:"Producer Price Index (Nov)",s:"BLS"}],
+ fed:{range:"3.75%–4.00%",lines:[
+  "Raised 25 bp in September 2026 (12–0), the first hike since 2023.",
+  "Held on 28 Oct by 10–2; Cook and Hammack dissented in favour of another hike.",
+  "September dot plot put year-end projections between 4.1% and 4.4%, implying one more hike.",
+  "Officials entered the pre-meeting blackout on 28 Nov; the next decision is 9 Dec."]},
+ news:[
+  {tg:"EQ",h:"Wall Street logs its best week in more than a year: S&P 500 +5.6%, its biggest weekly gain since April 2025; the Dow's best week since 2022."},
+  {tg:"AI",h:"Chip and AI names led Friday's rebound — Micron +7.6%, Marvell +7.3%, Broadcom +3.8% — after a week of swings around Jensen Huang's return as Nvidia CEO."},
+  {tg:"EQ",h:"All 11 S&P 500 sectors rose in the shortened post-Thanksgiving session."},
+  {tg:"RATES",h:"Treasuries sold off as risk appetite returned; yields rose 6–9 bp across the curve ahead of next Friday's November payrolls."},
+  {tg:"FX",h:"Dollar index eased from Monday's 19-month high but is still up four straight weeks."},
+  {tg:"CMDTY",h:"Brent holds in the mid-$90s on attacks on Middle East energy infrastructure and tankers; WTI settled lower."},
+  {tg:"CMDTY",h:"Gold rebounded roughly 3% from Wednesday's low after a hot PCE print; silver jumped nearly 8%."},
+  {tg:"TSLA",h:"Tesla +5% after a German filing showed a planned purchase of EMAG assets tied to humanoid-robot parts."}],
+ src:[
+  ["AP / Yahoo Finance — How major US stock indexes fared 11/27/2026","https://finance.yahoo.com/news/major-us-stock-indexes-fared-184551517.html"],
+  ["Yahoo Finance — The Weekly Spread (Treasuries, dollar)","https://finance.yahoo.com/markets/currencies/articles/weekly-spread-shaped-us-treasury-235226152.html"],
+  ["Kitco — gold, silver, crude settles 27 Nov","https://www.kitco.com/news/article/2026-11-27/gold-climbs-above-3650-silver-surges-wall-street-rebounds-sharply-kitco-pm"],
+  ["The Close: Friday 27 Nov 2026 (QQQ, VIX, gold, bitcoin)","https://theweekendspread.substack.com/p/the-close-friday-november-27-2026"],
+  ["Market Alleys / Finnhub — single-stock closes","https://www.marketalleys.com/post/cnbc-issues-look-ahead-market-update-for-nov-27-2026-2026-11-28"],
+  ["Closing Look — 27 Nov 2026 (AI names, Tesla)","https://cappnotes.substack.com/p/closing-look-friday-november-27-2026"],
+  ["Motley Fool — Nvidia's November","https://www.fool.com/investing/2026/11/28/nvidia-is-headed-for-its-worst-month-since-april-2022-history-says-what-the-stock-usually-did-next/"],
+  ["Advisor Perspectives — Fed decision 28 Oct 2026","https://www.advisorperspectives.com/dshort/updates/federal-funds-rate"],
+  ["BLS — December 2026 release schedule","https://www.bls.gov/schedule/2026/12_sched_list.htm"],
+  ["Saxo — Market Quick Take 27 Nov 2026","https://www.home.saxo/en-mena/content/articles/macro/market-quick-take---brent-tops-usd-97-and-asian-stocks-extend-rebound---27-november-2026-27112026"]]
+};
+/* briefing.json (rewritten daily by a scheduled task) overrides the built-in snapshot above; history.json holds saved daily closes */
+let HIST=null;
+fetch("briefing.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(j&&j.asof&&j.asof>=D.asof){Object.assign(D,j);rerender()}}).catch(()=>{});
+fetch("history.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{HIST=j;rerender()}).catch(()=>{});
+const bDate=()=>new Date(D.asof+"T12:00");
+const bShort=()=>bDate().toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const bLabel=()=>bDate().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}).replace(",","")+" briefing";
+const getS=t=>{const a=L.s[t],h=HIST&&HIST.series&&HIST.series[t];if(!h||h.length<2)return a||null;
+ const rows=a?a.rows.slice():[],have=new Set(rows.map(r=>r.d));h.forEach(([d,c])=>{if(!have.has(d)&&c!=null)rows.push({d,c,h:c,l:c})});
+ rows.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);return{at:a?a.at:Date.parse(HIST.asof+"T21:00:00Z"),rows:rows.slice(-260),hist:!a}};
+const histN=t=>HIST&&HIST.series&&HIST.series[t]?HIST.series[t].length:0;
+
+
+const FN=[["TOP","F1","Overview"],["EQ","F2","Equities"],["RATES","F3","Rates & Fed"],["FX","F4","FX"],["CMDTY","F5","Commodities"],["ECO","F6","Calendar"],["NEWS","F7","News"],["ASK","F8","Ask"],["HELP","F9","Help"],["TW","F10","Taiwan chain"],["FRONT","F11","Frontier"],["MAP","F12","Cargo map"],["COMPS","","Comps"]];
+const $=s=>document.querySelector(s), main=$("#main"), msg=$("#msg"), cmd=$("#cmd");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v).replace("%",""));return isFinite(n)?n:null};
+const f=(v,d=2)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const cls=v=>v==null?"flat":v>0?"up":v<0?"dn":"flat";
+const sg=v=>v>0?"+":"";
+const pct=v=>v==null?'<span class="flat">—</span>':`<span class="${cls(v)}">${sg(v)}${f(v)}%</span>`;
+const dp=v=>v>=1000?2:v<10?4:2;
+const vol=v=>v==null?"—":v>=1e9?f(v/1e9,2)+"B":v>=1e6?f(v/1e6,1)+"M":v>=1e3?f(v/1e3,0)+"K":String(v);
+const ago=t=>{if(!t)return"";const m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let wl=store.get("tape-wl",[]);if(!wl.length)wl=["NVDA","AAPL","AMZN","META","TSLA","MSFT","GOOGL","JPM"];
+const saveWl=()=>store.set("tape-wl",wl);
+const snapEq=t=>D.eq.find(e=>e.t===t);
+const PROX=[["SPY","S&P 500"],["QQQ","Nasdaq-100"],["DIA","Dow 30"],["IWM","Russell 2000"]];
+
+/* ---------- live layer: Alpha Vantage through the viewer's connector ---------- */
+const AV="Alpha Vantage MCP Server";
+const L=Object.assign({q:{},s:{},y:{},movers:null,news:null},store.get("tape-live",{}));
+const saveL=()=>{const s={...L.s};const ks=Object.keys(s);if(ks.length>8)ks.slice(0,ks.length-8).forEach(k=>delete s[k]);store.set("tape-live",{q:L.q,s,y:L.y,movers:L.movers,news:L.news})};
+const etDay=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+let bud=store.get("tape-budget",{d:etDay(),n:0});if(bud.d!==etDay())bud={d:etDay(),n:0};
+const spend=()=>{if(bud.d!==etDay())bud={d:etDay(),n:0};bud.n++;store.set("tape-budget",bud);showBudget()};
+const showBudget=()=>{$("#budget").textContent=`AV calls today ${bud.n}/25 (this browser)`};
+let mcpP=null;const getMcp=()=>mcpP||(mcpP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use("mcp"):null}catch(e){return null}})());
+let chain=Promise.resolve(),lastAt=0;
+function av(tool,input,staleMs){
+ const run=async()=>{
+  const m=await getMcp();if(!m)throw{code:"no_mcp"};
+  const gap=lastAt+1300-Date.now();if(gap>0)await new Promise(r=>setTimeout(r,gap));
+  let res;try{res=await m.callTool(AV,tool,input,{cache:{staleTime:staleMs,gcTime:Math.max(staleMs,864e5)}})}finally{lastAt=Date.now()}
+  if(!res.cache)spend();
+  let p=res.payload;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){}}
+  if(p&&p.error)throw{code:"av",message:p.error.message||p.error.detail||"error"};
+  if(p&&(p.Information||p.Note||p["Error Message"]))throw{code:"av",message:p.Information||p.Note||p["Error Message"]};
+  return{p,at:res.cache?res.cache.storedAt:Date.now()};
+ };
+ const r=chain.then(run,run);chain=r.catch(()=>{});return r;
+}
+function errText(e){const c=e&&e.code,m=String(e&&e.message||"");
+ if(["no_mcp","not_granted","capability_disabled","capability_removed"].includes(c))return"Live data isn't available in this view, so the Friday briefing is shown.";
+ if(c==="server_not_connected")return"Add Alpha Vantage in claude.ai Settings → Connectors to turn on live data.";
+ if(c==="needs_reauth")return"Reconnect Alpha Vantage in claude.ai Settings → Connectors.";
+ if(c==="not_in_manifest")return"Alpha Vantage is turned off for this page.";
+ if(c==="approval_required")return"Alpha Vantage needs your approval: press the button again and allow it.";
+ if(c==="selection_required")return"Pick which Alpha Vantage connection to use when claude.ai asks.";
+ if(c==="av"){if(/premium|not yet entitled/i.test(m))return"That data needs a paid Alpha Vantage plan.";if(/sparingly|25 requests|rate limit/i.test(m))return"Alpha Vantage free limit reached (1 call a second, 25 a day). Last data stays on screen.";return"Alpha Vantage: "+m.slice(0,160)}
+ if(c==="server_unavailable"||c==="upstream_error")return"Alpha Vantage didn't answer. Try again in a moment.";
+ if(c==="tool_error")return"Alpha Vantage reported an error: "+m.slice(0,160);
+ return"Couldn't load live data ("+(c||"error")+").";}
+const busy={},errs={};
+async function task(key,fn){if(busy[key])return;busy[key]=1;delete errs[key];rerender();
+ try{await fn()}catch(e){errs[key]=errText(e)}finally{delete busy[key];saveL();rerender()}}
+async function getQuote(t,force){const{p,at}=await av("GLOBAL_QUOTE",{symbol:t,datatype:"json"},force?0:9e5);
+ const g=p&&p["Global Quote"];if(!g||!g["05. price"])throw{code:"av",message:"No quote found for "+t+"."};
+ L.q[t]={px:num(g["05. price"]),o:num(g["02. open"]),h:num(g["03. high"]),l:num(g["04. low"]),v:num(g["06. volume"]),day:g["07. latest trading day"],prev:num(g["08. previous close"]),ch:num(g["09. change"]),pc:num(g["10. change percent"]),at}}
+async function getSeries(t){const{p,at}=await av("TIME_SERIES_DAILY",{symbol:t,outputsize:"compact",datatype:"json"},216e5);
+ const ts=p&&p["Time Series (Daily)"];if(!ts)throw{code:"av",message:"No price history for "+t+"."};
+ L.s[t]={at,rows:Object.keys(ts).sort().map(d=>({d,c:num(ts[d]["4. close"]),h:num(ts[d]["2. high"]),l:num(ts[d]["3. low"])}))}}
+const loadQuotes=(key,list)=>task(key,async()=>{await loadG();for(const t of list){if(gq(t))continue;await getQuote(t,true);rerender()}});
+const loadSec=t=>task("sec-"+t,async()=>{if(!gq(t))await getQuote(t);rerender();if(histN(t)<60&&(!L.s[t]||Date.now()-L.s[t].at>216e5))await getSeries(t)});
+const loadYields=()=>task("rates",async()=>{for(const m of["2year","10year","30year"]){const{p,at}=await av("TREASURY_YIELD",{maturity:m,interval:"daily",datatype:"json"},216e5);
+ const rows=(p&&p.data||[]).filter(r=>num(r.value)!=null);if(!rows.length)throw{code:"av",message:"No yield data for "+m+"."};
+ L.y[m]={v:num(rows[0].value),prev:num(rows[1]&&rows[1].value),d:rows[0].date,at};rerender()}});
+const loadMovers=()=>task("movers",async()=>{const{p,at}=await av("TOP_GAINERS_LOSERS",{},18e5);if(!p||!p.top_gainers)throw{code:"av",message:"No movers returned."};
+ const m=a=>(a||[]).slice(0,8).map(r=>({t:r.ticker,px:num(r.price),pc:num(r.change_percentage),v:num(r.volume)}));
+ L.movers={at,upd:p.last_updated,g:m(p.top_gainers),l:m(p.top_losers),a:m(p.most_actively_traded)}});
+const loadNews=()=>task("news",async()=>{const{p,at}=await av("NEWS_SENTIMENT",{limit:20,sort:"LATEST"},18e5);if(!p||!p.feed)throw{code:"av",message:"No news returned."};
+ L.news={at,items:p.feed.slice(0,15).map(n=>({h:n.title,u:/^https:\/\//.test(n.url||"")?n.url:null,src:n.source,tm:n.time_published,sent:n.overall_sentiment_label,tk:(n.ticker_sentiment||[]).slice(0,3).map(x=>x.ticker)}))}});
+
+
+/* ---------- Google Finance via a Google Sheet (free, no daily cap, up to ~20 min delay) ---------- */
+const GD="Google Drive",GSHEET="YOUR_GOOGLE_SHEET_ID",GSHEET_URL="https://docs.google.com/spreadsheets/d/"+GSHEET+"/edit";
+let G=store.get("tape-gf",null),gErr=null,gBusy=false;
+function toCsv(x){const s=String(x).trim();if(/^key,symbol/i.test(s))return s;
+ if(s.length>40&&/^[A-Za-z0-9+/=\s]+$/.test(s)){try{const b=atob(s.replace(/\s/g,""));const t=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))).trim();if(/^key,symbol/i.test(t))return t}catch(e){}}
+ const i=s.search(/key,symbol,price/i);return i>=0?s.slice(i):null}
+function parseG(csv){const rows={};csv.split(/\r?\n/).slice(1).forEach(l=>{const c=l.split(",");if(!c[0])return;const px=num(c[2]);if(px==null)return;rows[c[0].trim()]={px,pc:num(c[3]),ch:num(c[4]),prev:num(c[5]),cur:c[6]||"",tm:c[7]||"",pe:num(c[8]),eps:num(c[9]),mcap:num(c[10]),beta:num(c[11]),hi52:num(c[12]),lo52:num(c[13])}});return rows}
+const gStatus=()=>{const el=$("#gfst");if(!el)return;if(gBusy){el.className="live";el.textContent="Google Finance: refreshing…";return}
+ if(gErr&&!G){el.className="live off";el.textContent="Google Finance: off";el.title=gErr;return}el.className=G?"live":"live off";el.textContent=G?"Google Finance · "+ago(G.at):"Google Finance: connecting"};
+async function loadG(){if(gBusy)return;gBusy=true;gErr=null;gStatus();
+ try{const m=await getMcp();if(!m)throw{code:"no_mcp"};
+  const res=await m.callTool(GD,"download_file_content",{fileId:GSHEET,exportMimeType:"text/csv"},{cache:{staleTime:30000,gcTime:864e5}});
+  const strs=[];(function walk(x,d){if(d>8||x==null)return;if(typeof x==="string")strs.push(x);else if(typeof x==="object")for(const k in x)walk(x[k],d+1)})(res.payload,0);
+  let csv=null;for(const t of strs){csv=toCsv(t);if(csv)break}
+  if(!csv)throw{code:"parse",message:"Couldn't read the quote sheet's contents."};
+  const rows=parseG(csv);if(!Object.keys(rows).length)throw{code:"parse",message:"The quote sheet came back empty."};
+  G={at:res.cache&&res.cache.storedAt||Date.now(),rows};store.set("tape-gf",G)}
+ catch(e){const c=e&&e.code;gErr=c==="no_mcp"?"Connectors aren't available in this view.":c==="server_not_connected"?"Connect Google Drive in claude.ai Settings → Connectors.":c==="needs_reauth"?"Reconnect Google Drive in claude.ai Settings → Connectors.":c==="approval_required"?"Allow Google Drive when asked, then press Refresh.":e&&e.message?String(e.message).slice(0,160):"Couldn't load the quote sheet ("+(c||"error")+")."}
+ finally{gBusy=false;gStatus();const ae=document.activeElement;if(!(ae&&ae.tagName==="TEXTAREA"&&main.contains(ae)))rerender()}}
+const gq=t=>G&&G.rows[t]?Object.assign({at:G.at,src:"G"},G.rows[t]):null;
+const bestQ=t=>{const g=gq(t),a=L.q[t];return g&&(!a||g.at>=a.at)?g:a?Object.assign({src:"AV"},a):null};
+const needAV=list=>list.filter(t=>!gq(t)).length;
+
+/* ---------- panels ---------- */
+const btn=(key,label,calls)=>busy[key]?`<span class="budget">Loading…</span>`:`<button class="btn" type="button" data-act="${key}">${label} <span class="budget">${calls?calls+" AV call"+(calls>1?"s":""):"free"}</span></button>`;
+const errP=k=>errs[k]?`<p class="err">${esc(errs[k])}</p>`:"";
+const stamp=at=>at?`<span class="live">live · ${esc(ago(at))}</span>`:`<span class="live off">${esc(bLabel())}</span>`;
+const qRow=(t,name)=>{const q=bestQ(t),e=snapEq(t);const px=q?q.px:e&&e.px,pc=q?q.pc:e&&e.pc;
+ return`<tr class="click" data-t="${esc(t)}"><td class="t">${esc(t)}<span class="sub">${esc(name||(e&&e.n)||(q?"live quote":"no data yet"))}</span></td><td class="n">${f(px)}</td><td class="n">${pct(pc)}</td><td class="n flat" style="font-size:12px">${q?(q.src==="G"?"GF · ":"AV · ")+esc(ago(q.at)):e?esc(bShort()):""}</td></tr>`};
+const P={
+ idx:()=>`<section class="p w8" id="p-idx"><h2><b>US equity indices</b>${G&&G.rows[".SPX"]?`<span class="live">Google Finance · ${esc(ago(G.at))}</span>`:"<span>"+esc(bLabel().replace(" briefing",""))+" close · day · week · YTD</span>"}</h2>
+  <div class="scroll"><table><thead><tr><th>Index</th><th>Last</th><th>Chg</th><th>Day</th><th>Week</th><th>YTD</th></tr></thead><tbody>
+  ${D.idx.map(i0=>{const g=gq({SPX:".SPX",INDU:".DJI",CCMP:".IXIC",VIX:".VIX"}[i0.t]),i=g?Object.assign({},i0,{px:g.px,ch:g.ch,pc:g.pc}):i0;return`<tr><td class="t">${i.t}<span class="sub">${i.n}</span></td><td class="n">${f(i.px)}</td><td class="n ${cls(i.ch)}">${i.ch==null?"—":sg(i.ch)+f(i.ch)}</td><td class="n">${pct(i.pc)}</td><td class="n">${pct(i.wk)}</td><td class="n">${pct(i.ytd)}</td></tr>`}).join("")}
+  </tbody></table></div><p class="note">${G&&G.rows[".SPX"]?"Last, change and day are live from Google Finance (up to 20 min delayed). Week and YTD are from the "+bShort()+" briefing; Russell 2000 isn't available there.":"Index levels need a paid Alpha Vantage plan, so these are the last published closes. Connect Google Drive for live levels."}</p></section>`,
+ prox:()=>{const at=Math.max(0,...PROX.map(([t])=>{const q=bestQ(t);return q?q.at:0}));return`<section class="p" id="p-prox"><h2><b>Index funds</b>${stamp(at)}</h2>
+  <table><tbody>${PROX.map(([t,n])=>qRow(t,"tracks "+n)).join("")}</tbody></table><div class="bar">${btn("prox","Refresh",needAV(PROX.map(x=>x[0])))}</div>${errP("prox")}</section>`},
+ wl:()=>`<section class="p w8" id="p-wl"><h2><b>Watchlist</b><span>WL ADD / WL DEL ticker</span></h2>
+  <div class="scroll"><table><thead><tr><th>Ticker</th><th>Last</th><th>Day</th><th>As of</th></tr></thead><tbody>${wl.map(t=>qRow(t)).join("")}</tbody></table></div>
+  <div class="bar">${btn("wl","Refresh all",needAV(wl))}<span class="budget">or open one ticker for 1–2 calls</span></div>${errP("wl")}</section>`,
+ movers:()=>{const M=L.movers;
+  if(!M){const s=[...D.eq].sort((a,b)=>b.pc-a.pc).slice(0,6);return`<section class="p w8" id="p-movers"><h2><b>Top movers</b>${stamp()}</h2>
+  ${s.map(e=>`<div class="mono" style="display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;padding:5px 0"><b>${e.t}</b><span style="height:8px;background:var(--up);opacity:.75;border-radius:2px;width:${Math.max(4,e.pc/s[0].pc*100)}%"></span><span class="up" style="text-align:right">+${f(e.pc)}%</span></div>`).join("")}
+  <p class="note">Large caps from Friday's wrap.</p><div class="bar">${btn("movers","Load whole-market movers",1)}</div>${errP("movers")}</section>`}
+  const tbl=(h,a)=>`<div><h3 style="font-size:12px;color:var(--dim);margin:6px 0 2px">${h}</h3><table><tbody>${a.map(r=>`<tr class="click" data-t="${esc(r.t)}"><td class="t">${esc(r.t)}</td><td class="n">${f(r.px)}</td><td class="n">${pct(r.pc)}</td></tr>`).join("")}</tbody></table></div>`;
+  return`<section class="p w8" id="p-movers"><h2><b>Top movers, US market</b>${stamp(M.at)}</h2><div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${tbl("Gainers",M.g)}${tbl("Losers",M.l)}${tbl("Most active",M.a)}</div>
+  <p class="note">Includes small and illiquid names. ${M.upd?"Data stamp: "+esc(M.upd):""}</p><div class="bar">${btn("movers","Refresh",1)}</div>${errP("movers")}</section>`},
+ rates:()=>{const Y=L.y,live=Y["10year"];const pts=[{t:"FF",x:0,y:3.875,v:"3.75–4.00",ch:"held 28 Oct"}].concat([["2Y","2year",2],["10Y","10year",10],["30Y","30year",30]].map(([t,k,x])=>{const r=D.rates.find(z=>z.t===t);const l=Y[k];return l?{t,x,y:l.v,v:f(l.v),ch:l.prev!=null?`${sg(l.v-l.prev)}${Math.round((l.v-l.prev)*100)} bp · ${esc(l.d)}`:esc(l.d)}:{t,x,y:r.y,v:r.v,ch:r.ch}}));
+  const s2=pts[1].y,s10=pts[2].y;
+  return`<section class="p" id="p-rates"><h2><b>Treasury curve</b>${stamp(live&&live.at)}</h2><div class="fig" id="curvefig" style="min-height:200px"><svg></svg></div>
+  <table><tbody>${pts.map(r=>`<tr><td class="t">${r.t}<span class="sub">${r.t==="FF"?"Fed funds target":r.t.replace("Y","-year Treasury")}</span></td><td class="n">${r.v}%</td><td class="n flat" style="font-size:12px">${r.ch}</td></tr>`).join("")}
+  <tr><td class="t">2s10s<span class="sub">10Y minus 2Y</span></td><td class="n">${sg(s10-s2)}${Math.round((s10-s2)*100)} bp</td><td></td></tr></tbody></table>
+  <div class="bar">${btn("rates","Refresh yields",3)}</div><p class="note">Live yields are the Treasury's daily constant-maturity series, which can lag a day.</p>${errP("rates")}</section>`},
+ fed:()=>`<section class="p" id="p-fed"><h2><b>Federal Reserve</b><span>target range</span></h2><div class="big">${D.fed.range}</div>
+  <ul style="margin:10px 0 0;padding-left:18px">${D.fed.lines.map(l=>`<li>${l}</li>`).join("")}</ul></section>`,
+ fx:()=>`<section class="p w6" id="p-fx"><h2><b>Currencies</b>${stamp()}</h2><table><tbody>${D.fx.map(x0=>{const g=gq(x0.t),x=g?Object.assign({},x0,{px:g.px}):x0;return`<tr><td class="t">${x.t}<span class="sub">${x.n}${x.note?" · "+x.note:""}</span></td><td class="n">${f(x.px,dp(x.px))}</td><td class="n">${pct(x.pc)}</td></tr>`}).join("")}</tbody></table></section>`,
+ cmdty:()=>`<section class="p w6" id="p-cmdty"><h2><b>Commodities &amp; crypto</b>${stamp()}</h2><table><tbody>${D.cmdty.map(x0=>{const g=x0.t==="XBT"&&gq("BTCUSD"),x=g?Object.assign({},x0,{px:g.px}):x0;return`<tr><td class="t">${x.t}<span class="sub">${x.n}</span></td><td class="n">${x.px==null?"—":f(x.px,x.px>1000?0:2)} <span class="sub" style="display:inline">${x.u}</span></td><td class="n">${pct(x.pc)}</td></tr>`}).join("")}</tbody></table><p class="note">${G&&G.rows.BTCUSD?"Bitcoin is live from Google Finance; other rows are from the "+bShort()+" briefing.":""}</p></section>`,
+ eco:()=>`<section class="p w6" id="p-eco"><h2><b>US economic calendar</b><span>times ET</span></h2><div class="scroll"><table><tbody>${D.eco.map(e=>`<tr><td class="mono" style="color:${e.hot?"var(--acc)":"inherit"}">${e.d}<span class="sub">${e.tm||"&nbsp;"}</span></td><td style="text-align:left;white-space:normal">${e.e}</td><td><span class="tag">${e.s}</span></td></tr>`).join("")}</tbody></table></div>
+  <p class="note">BLS and Fed dates are confirmed; “usual timing” rows follow the standard release pattern.</p></section>`,
+ news:()=>{const N=L.news;
+  if(!N)return`<section class="p w6" id="p-news"><h2><b>Market wrap</b>${stamp()}</h2><ul class="news">${D.news.map(n=>`<li><time>${n.tg}</time><span>${n.h}</span></li>`).join("")}</ul><div class="bar">${btn("news","Load live headlines",1)}</div>${errP("news")}</section>`;
+  const tm=s=>{const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(s||"");return m?`${m[2]}/${m[3]} ${m[4]}:${m[5]}`:""};
+  return`<section class="p w6" id="p-news"><h2><b>Headlines</b>${stamp(N.at)}</h2><ul class="news">${N.items.map(n=>`<li><time>${esc(tm(n.tm))}</time><span>${n.u?`<a href="${esc(n.u)}" style="color:inherit">${esc(n.h)}</a>`:esc(n.h)}<span class="sub">${esc(n.src)}${n.tk.length?" · "+n.tk.map(esc).join(" "):""}${n.sent?" · "+esc(n.sent):""}</span></span></li>`).join("")}</ul>
+  <p class="note">Times as published by Alpha Vantage (UTC).</p><div class="bar">${btn("news","Refresh",1)}</div>${errP("news")}</section>`},
+ ask:()=>`<section class="p w12 ask" id="p-ask"><h2><b>Ask about what's on screen</b><span>uses only the data loaded here</span></h2>
+  <textarea id="q" placeholder="e.g. Why did yields rise while stocks rallied?"></textarea>
+  <div class="chips">${["Summarise the market in 3 bullets","What matters most in the coming calendar?","How did chips do vs the S&P 500?","Explain the 2s10s spread here"].map(c=>`<button type="button" data-q="${esc(c)}">${c}</button>`).join("")}</div>
+  <p><button class="btn" id="askbtn" type="button">Ask</button> <span id="askst" class="note"></span></p><div class="ans" id="ans"></div></section>`,
+ help:()=>`<section class="p w12" id="p-help"><h2><b>Functions</b><span>type then Enter · / focuses the command line · F1–F9 jump</span></h2>
+  <table class="stack"><thead><tr><th>Command</th><th style="text-align:left">Does</th></tr></thead><tbody>
+  ${[["TOP","Overview"],["AAPL (any US ticker)","Live quote and 100-day chart: 1–2 Alpha Vantage calls"],["EQ","Equities and watchlist"],["RATES / FED","Treasury curve and Fed policy"],["FX · CMDTY","Dollar, oil, metals, bitcoin (Friday briefing)"],["ECO","US economic calendar"],["TW · TW 2330 · 2382","Taiwan supply-chain monthly revenue, and one company"],["FRONT · FRONT SMR · FRONT BIO/PROG/ROBO/QC","Frontier pipeline map: five sectors, five stages, explainers with sources, live quotes for listed exposure"],["MAP","World cargo map: shipping lanes, chokepoint traffic vs a year ago, container freight rates, Taiwan exports, shipping stocks"],["COMPS","Valuation comps for the AI hardware chain (P/E, market cap, 52-week range, beta) and the Taiwan chain's P/E against its revenue growth"],["NEWS","Headlines"],["ASK question","Ask Claude about the data on screen"],["WL ADD TSLA · WL DEL TSLA","Edit your watchlist (kept in this browser)"]].map(r=>`<tr><td class="t">${r[0]}</td><td style="text-align:left;white-space:normal">${r[1]}</td></tr>`).join("")}
+  </tbody></table><p class="note">Quotes, index levels, EUR/GBP/BTC and Taiwan share prices come free from <a href="${GSHEET_URL}" style="color:inherit">your Google Finance sheet</a> (up to 20 min delayed, refreshed every 2 min while this tab is open). To track a new ticker for free, add a row to that sheet and copy the formulas down. Alpha Vantage handles charts, yields, movers and news. Your free Alpha Vantage key allows 1 call a second and 25 a day. Repeat views reuse recent results without spending calls. Real-time bulk quotes, index levels and intraday data need a paid plan.</p></section>`,
+ src:()=>`<section class="p w12" id="p-src"><details><summary>Sources and data notes</summary><p>Live figures come from Alpha Vantage through your connection, marked “live”. Everything marked “Fri 27 Nov briefing” was compiled from published market wraps for that close. A dash means no figure was available. Not investment advice.</p><ul>${D.src.map(s=>`<li><a href="${s[1]}">${esc(s[0])}</a></li>`).join("")}</ul></details></section>`
+};
+const eqAll=()=>`<section class="p w12" id="p-eq"><h2><b>Equities</b><span>open any ticker with the command line</span></h2><div class="scroll"><table><thead><tr><th>Ticker</th><th>Last</th><th>Day</th><th>As of</th></tr></thead><tbody>
+ ${D.eq.map(e=>qRow(e.t)).join("")}</tbody></table></div></section>`;
+function secPage(t){const q=L.q[t],e=snapEq(t),S=getS(t),pq=bestQ(t);const px=pq?pq.px:e&&e.px,pc=pq?pq.pc:e&&e.pc;
+ let stats="";if(S&&S.rows.length>20){const r=S.rows.slice(-100),c=r.map(x=>x.c),hi=Math.max(...r.map(x=>x.h)),lo=Math.min(...r.map(x=>x.l)),last=c[c.length-1],m20=c.slice(-20).reduce((a,b)=>a+b,0)/20,m50=c.length>=50?c.slice(-50).reduce((a,b)=>a+b,0)/50:null,r20=(last/c[c.length-21]-1)*100;
+  stats=`<div class="kv"><div><small>100-day high</small><span class="mono">${f(hi)}</span></div><div><small>100-day low</small><span class="mono">${f(lo)}</span></div><div><small>Off high</small><span class="mono ${cls(last/hi-1)}">${f((last/hi-1)*100)}%</span></div><div><small>20-day return</small><span class="mono ${cls(r20)}">${sg(r20)}${f(r20)}%</span></div><div><small>20-day avg</small><span class="mono">${f(m20)}</span></div><div><small>50-day avg</small><span class="mono">${f(m50)}</span></div></div>`}
+ return`<section class="p w8" id="p-sec"><h2><b>${esc(t)} US Equity</b>${stamp(pq&&pq.at)}</h2>
+ <div style="color:var(--dim)">${esc(e?e.n:"")}</div>
+ <div class="big">${px==null?"—":"$"+f(px)} <span class="${cls(pc)}" style="font-size:.55em">${pc==null?"":sg(pc)+f(pc)+"%"}</span></div>
+ ${q?`<div class="kv"><div><small>Open</small><span class="mono">${f(q.o)}</span></div><div><small>High</small><span class="mono">${f(q.h)}</span></div><div><small>Low</small><span class="mono">${f(q.l)}</span></div><div><small>Prev close</small><span class="mono">${f(q.prev)}</span></div><div><small>Volume</small><span class="mono">${vol(q.v)}</span></div><div><small>Trading day</small><span class="mono">${esc(q.day)}</span></div></div>`:""}
+ <div class="fig" id="secfig" style="margin-top:12px">${S?"<svg></svg>":`<p class="note" style="padding-top:40px;text-align:center">${busy["sec-"+t]?"Loading 100-day history…":"No price history loaded yet."}</p>`}<div class="tip" id="tip"></div></div>
+ ${S?`<p class="note"><span style="color:var(--acc)">━</span> close · <span>┅</span> 20-day avg · <span style="opacity:.5">┅</span> 50-day avg${S.hist?` · ${S.rows.length} saved daily closes (free history, grows each trading day)`:""}</p>`:""}
+ ${stats}
+ ${e&&e.note?`<p>${e.note}</p>`:""}
+ <div class="bar">${btn("sec-"+t,"Refresh quote",1).replace('data-act="sec-'+esc(t)+'"','data-act="secq" data-t="'+esc(t)+'"')}<button class="btn" type="button" id="wlbtn">${wl.includes(t)?"Remove from":"Add to"} watchlist</button></div>${errP("sec-"+t)}</section>`}
+
+
+/* ---------- Taiwan supply chain (monthly revenue, TWSE filings) ---------- */
+let TW=null,twErr=null,twSort="yoy";
+fetch("tw.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{TW=j;addTwNames();rerender()}).catch(()=>{twErr="Couldn't load the Taiwan revenue file.";rerender()});
+const ymLabel=ym=>{const[y,m]=ym.split("-");return new Date(+y,+m-1,15).toLocaleDateString("en-US",{month:"short",year:"numeric"})};
+const prevYm=(ym,k)=>{let[y,m]=ym.split("-").map(Number);m-=k;while(m<1){m+=12;y--}return y+"-"+String(m).padStart(2,"0")};
+const twStats=c=>{const L0=TW.latest,s=c.series,cur=s[L0],pm=s[prevYm(L0,1)],ly=s[prevYm(L0,12)],y=c.ytd[L0];
+ return{cur,mom:pm?(cur/pm-1)*100:null,yoy:ly?(cur/ly-1)*100:null,ytd:y?(y[0]/y[1]-1)*100:null}};
+const twGroup=g=>{const cs=TW.companies.filter(c=>c.group===g),L0=TW.latest;let a=0,b=0,p=0;cs.forEach(c=>{a+=c.series[L0]||0;b+=c.series[prevYm(L0,12)]||0;p+=c.series[prevYm(L0,1)]||0});
+ return{g,name:TW.groups[g],n:cs.length,yoy:(a/b-1)*100,mom:(a/p-1)*100,rev:a}};
+const bn=v=>v==null?"—":f(v/1e6,1);
+const usLinks=a=>a.map(t=>`<a href="#sec-${esc(t.toLowerCase())}" class="tag" style="text-decoration:none;color:var(--ink)">${esc(t)}</a>`).join(" ");
+const twWait=id=>`<section class="p w12" id="${id}"><h2><b>Taiwan supply chain</b></h2><p class="note">${twErr?esc(twErr):"Loading…"}</p></section>`;
+P.twGroups=(compact)=>{if(!TW)return twWait("p-twg");const gs=Object.keys(TW.groups).map(twGroup).sort((a,b)=>b.yoy-a.yoy);const mx=Math.max(...gs.map(g=>Math.abs(g.yoy)));
+ const ai=twGroup("odm"),ap=twGroup("apple");
+ return`<section class="p ${compact?"w6":"w12"}" id="p-twg"><h2><b>Taiwan supply chain · ${esc(ymLabel(TW.latest))} revenue</b><span>vs a year ago</span></h2>
+ <p style="margin:0 0 10px">AI server builders grew <b class="up">${sg(ai.yoy)}${f(ai.yoy,0)}%</b> from a year ago, against <b class="${cls(ap.yoy)}">${sg(ap.yoy)}${f(ap.yoy,0)}%</b> for the Apple chain.</p>
+ ${gs.map(g=>`<div style="display:grid;grid-template-columns:minmax(0,170px) 1fr 70px 64px;gap:8px;align-items:center;padding:5px 0"><span>${esc(g.name)} <span class="sub" style="display:inline">${g.n} cos</span></span><span style="height:10px;background:${g.yoy>=0?"var(--up)":"var(--dn)"};opacity:.8;border-radius:2px;width:${Math.max(3,Math.abs(g.yoy)/mx*100)}%"></span><span class="mono ${cls(g.yoy)}" style="text-align:right">${sg(g.yoy)}${f(g.yoy,1)}%</span><span class="mono ${cls(g.mom)}" style="text-align:right;font-size:12px">${sg(g.mom)}${f(g.mom,1)}% m/m</span></div>`).join("")}
+ <p class="note">Group growth = combined revenue of its companies. ${compact?'Type <b>TW</b> for every company.':""} Filed by ${esc(TW.released)}; US companies report weeks later.</p></section>`};
+P.twTable=()=>{if(!TW)return"";const rows=TW.companies.map(c=>({c,...twStats(c)})).sort((a,b)=>twSort==="name"?a.c.en.localeCompare(b.c.en):twSort==="rev"?b.cur-a.cur:(b[twSort]??-1e9)-(a[twSort]??-1e9));
+ const th=(k,l)=>`<th><button type="button" data-twsort="${k}" style="border:0;background:none;color:${twSort===k?"var(--acc)":"var(--dim)"};font:inherit;cursor:pointer;padding:0">${l}${twSort===k?" ▾":""}</button></th>`;
+ return`<section class="p w12" id="p-twt"><h2><b>Monthly revenue by company</b><span>NT$ bn · click a row for detail</span></h2><div class="scroll"><table><thead><tr>${th("name","Company")}${th("rev","Revenue")}${th("mom","m/m")}${th("yoy","y/y")}${th("ytd","YTD y/y")}<th>Share (TWD)</th><th style="text-align:left">US exposure</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" data-tw="${r.c.code}"><td class="t">${esc(r.c.en)} <span class="sub">${r.c.code} ${esc(r.c.zh)} · ${esc(TW.groups[r.c.group])}</span></td><td class="n">${bn(r.cur)}</td><td class="n">${pct(r.mom)}</td><td class="n">${pct(r.yoy)}</td><td class="n">${pct(r.ytd)}</td><td class="n">${(g=>g?f(g.px,g.px>=1000?0:2)+`<span class="sub">${pct(g.pc)}</span>`:"—")(gq("TW:"+r.c.code))}</td><td style="text-align:left">${usLinks(r.c.us)}</td></tr>`).join("")}
+ </tbody></table></div><p class="note">US exposure lists major customers or listed peers, as commonly reported. Source: <a href="${TW.source}" style="color:inherit">TWSE open data, monthly revenue of listed companies</a>.</p></section>`};
+P.twDetail=code=>{if(!TW)return twWait("p-twd");const c=TW.companies.find(x=>x.code===code);if(!c)return`<section class="p w12"><p>No Taiwan company ${esc(code)} in the tracker.</p></section>`;
+ const st=twStats(c),ks=Object.keys(c.series).sort(),note=c.note[TW.latest];
+ return`<section class="p w8" id="p-twd"><h2><b>${esc(c.en)} · ${c.code} TT</b><span>${esc(c.zh)}</span></h2>
+ <div style="color:var(--dim)">${esc(c.desc)}</div>
+ <div class="big">NT$${bn(st.cur)}bn <span class="${cls(st.yoy)}" style="font-size:.5em">${sg(st.yoy)}${f(st.yoy,1)}% y/y</span></div>
+ <div class="kv"><div><small>Month</small><span class="mono">${esc(ymLabel(TW.latest))}</span></div><div><small>vs prior month</small><span class="mono ${cls(st.mom)}">${sg(st.mom)}${f(st.mom,1)}%</span></div><div><small>Year to date y/y</small><span class="mono ${cls(st.ytd)}">${sg(st.ytd)}${f(st.ytd,1)}%</span></div></div>
+ <div class="fig" id="twfig" style="min-height:200px;margin-top:12px"><svg></svg><div class="tip"></div></div>
+ <p class="note">${ks.length} months on file so far; the history grows each month as new filings arrive.</p>
+ ${note?`<p><span class="sub">Company's explanation in its filing</span>${esc(note)}</p>`:""}
+ <div class="kv"><div><small>US exposure</small>${usLinks(c.us)}</div>${c.adr?`<div><small>US-listed ADR</small>${usLinks([c.adr])}</div>`:""}</div></section>`};
+P.twForUs=t=>{if(!TW)return"";const cs=TW.companies.filter(c=>c.us.includes(t)||c.adr===t);if(!cs.length)return"";
+ return`<section class="p" id="p-twus"><h2><b>Taiwan suppliers & peers</b><span>${esc(ymLabel(TW.latest))} revenue</span></h2><table><tbody>${cs.map(c=>{const st=twStats(c);return`<tr class="click" data-tw="${c.code}"><td class="t">${esc(c.en)}<span class="sub">${esc(c.desc)}</span></td><td class="n">${pct(st.yoy)}<span class="sub">y/y</span></td></tr>`}).join("")}</tbody></table>
+ <p class="note">Their monthly sales come out weeks before ${esc(t)} reports a quarter.</p></section>`};
+/* ---------- Frontier pipeline (monthly, frontier.json) ---------- */
+let FR=null,frErr=null;
+fetch("frontier.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{FR=j;rerender()}).catch(()=>{frErr="Couldn't load the frontier file.";rerender()});
+const frUi=Object.assign({sec:"modular-reactors",month:null,open:{},it:{}},store.get("tape-front",{}));
+const saveFr=()=>store.set("tape-front",{sec:frUi.sec,month:frUi.month,open:frUi.open,it:frUi.it});
+const FSTG=[
+ {n:1,name:"Upstream discovery",sub:"Labs & universities: papers, frontier theory",slots:[["s1","Labs & universities"]],gate:"Capital barrier"},
+ {n:2,name:"Translation & funding",sub:"80–90% fail; top tier backed early by institutional VCs",slots:[["s2a","Independent startups"],["s2b","Corporate labs (brain drain)"]],gate:"Venture capital inflows"},
+ {n:3,name:"Industrial inflection",sub:"Scale & moat buildout; first-mover advantage locks in",slots:[["s3a","Scale & moat buildout"],["s3b","Demand for architecture"],["s3c","Resource bottlenecks"]],gate:"Demand meets bottlenecks"},
+ {n:4,name:"Market shakeout",sub:"Clones & wrappers culled; true moats decide",slots:[["s4a","Culled / risks"],["s4b","Moat: supply chain"],["s4c","Moat: enterprise pull"]],gate:"Survivors consolidate"},
+ {n:5,name:"Terminal incumbency",sub:"Category kings & tech giants; long private horizon",slots:[["s5a","Category kings"],["s5b","Existing tech giants"],["s5c","Liquidity path"]]}];
+const FKIND={dev:"Development",co:"Company / contract",person:"Person",risk:"Risk",note:"Note"};
+const FVER={verified:"checked",corrected:"corrected vs digest",unverified:"couldn't confirm",context:"background"};
+const frMonths=()=>FR?Object.keys(FR.months).sort():[];
+const frMonth=()=>{const a=frMonths();return a.includes(frUi.month)?frUi.month:a[a.length-1]};
+const frSec=id=>FR.sectors.find(s=>s.id===id);
+const frRec=(m,id)=>(FR.months[m]||{})[id];
+const trk=st=>`<div class="trk" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${n<st?"on":n===st?"cur":""}"></i>`).join("")}</div>`;
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:null;
+const frWait=id=>`<section class="p w12" id="${id}"><h2><b>Frontier pipeline</b></h2><p class="note">${frErr?esc(frErr):"Loading…"}</p></section>`;
+P.frHead=()=>{if(!FR)return frWait("p-frh");const m=frMonth(),ms=frMonths(),pm=ms[ms.indexOf(m)-1];
+ return`<section class="p w12" id="p-frh"><h2><b>Frontier pipeline · ${esc(ymLabel(m))}</b><span><select id="frmonth" aria-label="Month" style="font:13px 'Geist Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px">${ms.map(x=>`<option value="${x}"${x===m?" selected":""}>${esc(ymLabel(x))}</option>`).join("")}</select></span></h2>
+ <div class="frtabs">${FR.sectors.map(s=>{const r=frRec(m,s.id);if(!r)return"";const p=pm&&frRec(pm,s.id);const d=p&&p.stage!==r.stage?` · ${sg(r.stage-p.stage)}${r.stage-p.stage}`:"";
+  return`<button class="frtab" data-frsec="${s.id}" aria-current="${s.id===frUi.sec}"><b>${esc(s.short)}</b>${trk(r.stage)}<span class="sub">Stage ${r.stage} · ${esc(FSTG[r.stage-1].name)}${d}</span></button>`}).join("")}</div>
+ <p class="note">${esc(FR.note)} Type <b>FRONT SMR</b>, <b>FRONT BIO</b>, <b>FRONT QC</b>… to jump.</p></section>`};
+function frConn(i,cur){const up=FSTG[i].slots.length,dn=FSTG[i+1].slots.length,xs=k=>Array.from({length:k},(_,j)=>(j+.5)/k*100),done=i+2<=cur;
+ const col=done?"var(--dim)":"var(--line)",dash=done?"":' stroke-dasharray="4 4"';
+ const p=[...xs(up).map(x=>`M${x} 0 C${x} 18 50 12 50 25`),...xs(dn).map(x=>`M50 25 C50 38 ${x} 32 ${x} 50`)];
+ return`<div class="conn" aria-hidden="true"><svg viewBox="0 0 100 50" preserveAspectRatio="none">${p.map(d=>`<path d="${d}" stroke="${col}"${dash}/>`).join("")}</svg><span class="gate">${esc(FSTG[i].gate)}</span></div>`}
+function frItem(it){const open=!!frUi.it[it.id],sec=(h,t)=>t?`<h5>${h}</h5><p>${esc(t)}</p>`:"";
+ const links=(it.links||[]).filter(l=>safeUrl(l[1]));const tk=it.tickers||[];
+ return`<li class="it"><button data-fritem="${esc(it.id)}" aria-expanded="${open}"><span class="kd">${esc(FKIND[it.kind]||"Note")}${it.date?' · <span style="white-space:nowrap">'+esc(it.date)+"</span>":""}</span><span class="vb ${esc(it.verify)}">${esc(FVER[it.verify]||"")}</span><b>${esc(it.title)}</b></button>
+ ${open?`<div class="ex">${sec("Before",it.before)}${sec(it.before?"What changed":"Detail",it.changed)}${sec("Why it matters",it.why)}${sec("Caveat",it.caveat)}
+  ${links.length?`<h5>Sources</h5><ul>${links.map(l=>`<li><a href="${esc(l[1])}">${esc(l[0])}</a></li>`).join("")}</ul>`:""}
+  ${tk.length?`<h5>Tickers</h5>${usLinks(tk)}`:""}</div>`:""}</li>`}
+P.frFlow=()=>{if(!FR)return"";const m=frMonth(),r=frRec(m,frUi.sec),s=frSec(frUi.sec);if(!r||!s)return"";const cur=r.stage,open=frUi.open[frUi.sec]||[cur];
+ return`<section class="p w8" id="p-frf"><h2><b>${esc(s.name)}</b><span><button class="btn" style="min-height:32px;padding:4px 10px" data-fropen="all">Expand all</button> <button class="btn" style="min-height:32px;padding:4px 10px" data-fropen="none">Collapse</button></span></h2>
+ ${FSTG.map((st,i)=>{const cls=st.n<cur?"done":st.n===cur?"now":"ahead",isO=open.includes(st.n),its=r.items.filter(it=>st.slots.some(x=>x[0]===it.slot)),nc=its.filter(it=>it.verify==="corrected"||it.verify==="unverified").length;
+  return`<div class="node ${cls}"><button class="nh" data-frstage="${st.n}" aria-expanded="${isO}"><span class="num">${st.n}</span><span class="nt">${esc(st.name)}${cls==="now"?' <span class="tag" style="border-color:var(--acc);color:var(--acc)">NOW</span>':""}</span><span class="ns">${esc(st.sub)}</span><span class="nm">${its.length} entr${its.length===1?"y":"ies"}${nc?` · <b>${nc} flagged</b>`:""}</span><span class="chev">${isO?"▴":"▾"}</span></button>
+  ${isO?`<div class="nb">${st.slots.map(([sid,lab])=>{const li=r.items.filter(it=>it.slot===sid);return`<div class="slot"><h4>${esc(lab)}</h4>${li.length?`<ul>${li.map(frItem).join("")}</ul>`:'<p class="note" style="margin:0">Nothing logged</p>'}</div>`}).join("")}</div>`:""}</div>${i<4?frConn(i,cur):""}`}).join("")}
+ <p class="note">Click a stage to open it, then an entry for the explanation and sources.</p></section>`};
+P.frSide=()=>{if(!FR)return"";const m=frMonth(),r=frRec(m,frUi.sec),s=frSec(frUi.sec);if(!r||!s)return"";
+ const hist=frMonths().map(x=>{const h=frRec(x,frUi.sec);return h?`<div style="display:grid;grid-template-columns:96px 1fr 64px;white-space:nowrap;gap:8px;align-items:center;font-size:13px"><span class="mono">${esc(ymLabel(x))}</span>${trk(h.stage)}<span class="sig ${esc(h.signal)}" style="text-align:right">${esc(h.signal)}</span></div>`:""}).join("");
+ const key="tape-frnote-"+frUi.sec+"-"+m;
+ return`<section class="p" id="p-frs"><h2><b>Snapshot</b><span>${esc(ymLabel(m))}</span></h2>
+ <div class="big">Stage ${r.stage}<span class="sub" style="display:inline;font-size:14px"> / 5 · ${esc(FSTG[r.stage-1].name)}</span></div>
+ <p><span class="sig ${esc(r.signal)}">${esc(r.signal)}</span></p><p style="margin:6px 0 10px">${esc(r.thesis)}</p>
+ <h3 style="font-size:12px;color:var(--dim);margin:10px 0 4px">Path over time</h3>${hist}
+ <h3 style="font-size:12px;color:var(--dim);margin:12px 0 4px">Listed exposure</h3>
+ ${s.tickers.length?`<table><tbody>${s.tickers.map(([t,n])=>qRow(t,n)).join("")}</tbody></table><div class="bar">${btn("fr-"+s.id,"Refresh quotes",needAV(s.tickers.map(x=>x[0])))}</div>${errP("fr-"+s.id)}`:`<p class="note">${esc(s.noTickers||"")}</p>`}
+ <h3 style="font-size:12px;color:var(--dim);margin:12px 0 4px">My notes (this browser)</h3>
+ <textarea id="frnote" data-k="${esc(key)}" style="width:100%;min-height:70px;font:14px Geist,system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px" aria-label="My notes">${esc(store.get(key,""))}</textarea></section>`};
+P.frCheck=()=>{if(!FR)return"";const m=frMonth();const rows=[];FR.sectors.forEach(s=>{const r=frRec(m,s.id);if(r)r.items.filter(it=>it.verify==="corrected"||it.verify==="unverified").forEach(it=>rows.push([s,it]))});
+ return`<section class="p w12" id="p-frc"><h2><b>Digest check</b><span>where the Gemini digest was wrong or unconfirmed</span></h2><table class="stack"><tbody>${rows.map(([s,it])=>`<tr class="click" data-frjump="${s.id}|${esc(it.id)}"><td class="t" style="white-space:normal">${esc(it.title)}<span class="sub">${esc(s.short)}</span></td><td style="text-align:left;white-space:normal;font-size:13px">${esc(it.caveat||it.changed||"")}</td></tr>`).join("")}</tbody></table></section>`};
+P.frMini=()=>{if(!FR)return"";const m=frMonth();return`<section class="p" id="p-frm"><h2><b>Frontier pipeline</b><span>${esc(ymLabel(m))}</span></h2><table><tbody>${FR.sectors.map(s=>{const r=frRec(m,s.id);return r?`<tr class="click" data-frsec="${s.id}"><td class="t" style="font-family:Geist,system-ui,sans-serif">${esc(s.short)}${trk(r.stage)}</td><td class="n">S${r.stage}<span class="sub sig ${esc(r.signal)}">${esc(r.signal)}</span></td></tr>`:""}).join("")}</tbody></table><p class="note">Type <b>FRONT</b> for the full map.</p></section>`};
+P.frForUs=t=>{if(!FR)return"";const m=frMonth(),hits=[];FR.sectors.forEach(s=>{const r=frRec(m,s.id);if(!r)return;const its=r.items.filter(it=>(it.tickers||[]).includes(t));if(its.length||s.tickers.some(x=>x[0]===t))hits.push([s,r,its])});if(!hits.length)return"";
+ return`<section class="p" id="p-frus"><h2><b>Frontier exposure</b><span>${esc(ymLabel(m))}</span></h2>${hits.map(([s,r,its])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><a href="#front-${s.id}" style="color:var(--ink);font-weight:700">${esc(s.short)}</a> <span class="sub" style="display:inline">Stage ${r.stage}</span>${its.map(it=>`<div style="font-size:13px;margin-top:4px">· ${esc(it.title)}</div>`).join("")}</div>`).join("")}</section>`};
+/* ---------- MAP: global cargo flows (shipping.json + live shipping stocks) ---------- */
+let SHP=null,shpErr=null,LAND=null,landFull=false;
+fetch("shipping.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{SHP=j;rerender()}).catch(()=>{shpErr="Couldn't load the shipping file.";rerender()});
+const mapUi=Object.assign({sel:null,lanes:1,cps:1,tw:1,big:0},store.get("tape-map",{}));
+const saveMap=()=>store.set("tape-map",{sel:mapUi.sel,lanes:mapUi.lanes,cps:mapUi.cps,tw:mapUi.tw,big:mapUi.big});
+const nm=x=>LANG==="zh"&&x.zh?x.zh:x.name;
+const STC={normal:"#34d17f",reduced:"#f0b429",severe:"#ff5a52"};
+const STL={normal:"Normal",reduced:"Reduced",severe:"Severe"};
+/* Simplified coastline used until the detailed world outline loads (or if it can't). */
+const LAND_LO=[
+[[-168,66],[-162,70],[-140,70],[-125,70],[-95,72],[-80,73],[-65,62],[-60,55],[-56,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25.5],[-82,28],[-84,30],[-90,29.5],[-97,27],[-97,22],[-94,18.5],[-88,21],[-87,16],[-83,10],[-79,9],[-80,8],[-85,11],[-92,14],[-96,16],[-105,20],[-110,24],[-112,29],[-115,31],[-117,32.5],[-120,34.5],[-124,40],[-124,48],[-130,54],[-137,59],[-147,61],[-153,57.5],[-160,56],[-165,60],[-166,64]],
+[[-73,78],[-60,82],[-30,83],[-20,80],[-20,72],[-30,68],[-42,60],[-50,64],[-55,70],[-60,75]],
+[[-79,9],[-77,8],[-72,12],[-63,10.5],[-52,5],[-50,0],[-44,-2.5],[-35,-5.5],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-62,-41],[-65,-45],[-68,-50],[-69,-55],[-73,-50],[-73.5,-42],[-71.5,-30],[-70.5,-18],[-76,-14],[-81,-5],[-80,0],[-77,4]],
+[[-9.5,43],[-9,37],[-5.6,36],[0,38.5],[3,42.5],[8,44],[12,41.5],[15.6,38],[18.5,40.2],[13.5,45.5],[19.5,42],[23,37.5],[26,40.5],[29,41],[36,41.5],[41,41.2],[36,36.5],[35,33],[34.3,31.3],[34.9,29.5],[37,25],[39,21],[42.8,14],[43.5,12.7],[45,13],[52,16],[55.5,17.5],[58.5,20.5],[59.8,22.5],[56.5,24.5],[56.4,26.4],[54,24.2],[51.5,25.5],[50,26.5],[48,30],[50.5,30],[56,27],[61.5,25.2],[66.5,25.4],[68.5,23.5],[70,21],[72.8,19],[74,15],[76.5,8.5],[77.5,8],[80,10],[80.3,15.5],[82.5,17],[87,21.5],[89,22],[91.5,22.5],[94,19],[97.5,16.5],[98.3,8],[100.3,6],[103.4,1.4],[104.2,1.4],[103,5.5],[100.5,13.5],[105,9],[109,11.5],[108,16],[106.5,20],[110,21.5],[113.5,22.3],[117,23.5],[120,26.5],[122,30],[121,32],[119,35],[122.5,37.3],[117.5,38.5],[121.5,40.8],[124.4,40],[126.5,37.5],[126.5,34.4],[129.3,35.2],[129.5,37.5],[127.5,39.5],[129.7,41],[130.7,42.3],[135,43.5],[140.5,48.5],[141.4,53],[137,54],[141,59],[150,59.5],[155,59],[163,61.5],[170,60],[175,64.5],[179.9,65],[179.9,69],[170,70],[160,70],[150,71.5],[140,72.5],[130,71],[113,73.5],[105,77.5],[90,75.5],[80,73],[70,73],[66,69],[55,68.5],[44,68],[40,67],[33,69.5],[23,70.5],[15,68.5],[10,63.5],[5,61],[5.5,58.5],[8,58],[11,59],[12.5,56],[8.5,57],[8,54.5],[4.5,52.5],[1.6,51],[-1.5,49.5],[-4.5,48.5],[-1.3,46],[-1.8,43.4]],
+[[-17,21],[-16.5,14.5],[-14,10],[-8,4.5],[-2,5],[3,6.3],[8.5,4.5],[9.5,2],[9,-1],[12,-5],[13.5,-11],[12,-17],[15,-27],[18,-32],[18.5,-34.3],[22,-34],[26,-33.8],[30,-31],[32.5,-28.5],[33,-25.5],[35.5,-24],[35,-20],[40.5,-15],[40.5,-10.5],[39,-6],[40.2,-2.5],[43,0],[46,2],[51,10.8],[50,11.5],[45,10.4],[43.3,11.7],[42.5,13],[40,15.5],[37.3,19],[35.5,23.5],[34,26.5],[32.6,29.9],[31,31.5],[25,31.7],[20,30.5],[19.5,32],[15,32.5],[11,33.5],[10,37],[3,36.8],[-1,35.5],[-5.6,35.8],[-6.5,34],[-9.5,30],[-13,27.5]],
+[[114,-22],[113.5,-26],[115,-34],[118,-35],[123.5,-34],[131,-31.5],[135.5,-34.8],[138,-35.6],[140.5,-38],[146,-39],[150,-37.5],[153.3,-28],[153,-25],[149,-20.5],[145.5,-15],[142.5,-10.7],[141.5,-13],[141.6,-17],[139.5,-17.5],[136,-15],[136.8,-12],[131,-11.3],[129.5,-15],[125,-14.5],[121.8,-19],[118,-20.5]],
+[[130,31],[131,34],[133,34.3],[135,33.5],[137,34.6],[140,35],[141,38.5],[141.5,41.3],[140,41.5],[139.8,40],[139.3,38],[137,37],[134,35.6],[131.5,34.6],[129.8,33.3]],
+[[140,41.6],[141.5,42.5],[145.5,43.3],[142,45.4],[140,43.3]],
+[[-5.7,50],[1.4,51.2],[1.7,52.7],[0,53.5],[-1.6,55.6],[-2,57.6],[-4,58.6],[-6.2,56.8],[-4.8,55],[-3,54],[-4.6,53.2],[-3,51.4]],
+[[-6,52],[-6,54],[-8,55.2],[-10,54],[-10,52]],
+[[120.1,23],[120.7,22],[121.6,24.5],[121.9,25.1],[121,25.1],[120.2,23.8]],
+[[109,1.5],[110,-1.5],[114,-3.8],[116.5,-3.5],[118.5,1],[119,5],[116.8,7],[115.3,5],[111,2.5]],
+[[95.3,5.6],[98,4],[103.8,-1],[106,-3.8],[104.5,-5.9],[101,-3],[98.5,0.5]],
+[[105.2,-6.8],[108,-6.2],[112.5,-6.8],[114.5,-7.8],[108,-7.8],[106,-7.3]],
+[[131,-1.5],[137,-1.5],[141,-2.6],[147.5,-6],[150.8,-10.5],[146,-8.5],[143,-9.2],[140.5,-8],[138,-8],[135,-4.5],[132.5,-4]],
+[[120,16],[120.6,18.5],[122.2,18.5],[122,16],[124,13],[121,13.8],[120.6,14.5]],
+[[122,7],[126.5,7],[126,9.5],[123.5,8.6]],
+[[79.8,8],[80.2,9.8],[81.9,7.5],[80.5,6]],
+[[44,-25],[47,-25],[50.5,-15.5],[49.2,-12],[44,-16.5]],
+[[172.5,-34.5],[178.5,-37.7],[175,-41.6],[171,-44],[166.5,-46],[168.5,-46.6],[173,-43.5],[174.5,-41],[173,-39.5]],
+[[-24,65.5],[-18,66.5],[-13.5,65.2],[-18,63.4],[-22,63.8]],
+[[-85,21.8],[-80,23.2],[-74.2,20.2],[-77.5,19.9]]];
+function landLo(){return LAND_LO.map(r=>{let ring=r.concat([r[0]]);const f={type:"Feature",geometry:{type:"Polygon",coordinates:[ring]}};
+ if(window.d3&&d3.geoArea&&d3.geoArea(f)>2*Math.PI)f.geometry.coordinates=[ring.slice().reverse()];return f})}
+function topoFeatures(t,key){const tr=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(tr){x+=p[0];y+=p[1];return[x*tr.scale[0]+tr.translate[0],y*tr.scale[1]+tr.translate[1]]}return p.slice()})});
+ const arc=i=>i<0?arcs[~i].slice().reverse():arcs[i];
+ const ring=r=>{const out=[];r.forEach((i,k)=>{arc(i).forEach((p,j)=>{if(k&&!j)return;out.push(p)})});return out};
+ const o=t.objects[key]||t.objects[Object.keys(t.objects)[0]];
+ return o.geometries.map(g=>({type:"Feature",geometry:g.type==="Polygon"?{type:"Polygon",coordinates:g.arcs.map(ring)}:g.type==="MultiPolygon"?{type:"MultiPolygon",coordinates:g.arcs.map(p=>p.map(ring))}:null})).filter(f=>f.geometry)}
+let landTried=false;
+function loadLand(){if(landTried)return;landTried=true;
+ const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/datamaps@0.5.10/dist/datamaps.world.min.js";s.async=true;
+ s.onload=()=>{try{const t=window.Datamap&&window.Datamap.prototype&&window.Datamap.prototype.worldTopo;if(t&&t.arcs){LAND=topoFeatures(t,"world");landFull=true;drawMap()}}catch(e){}};
+ document.head.appendChild(s)}
+const mapWait=id=>`<section class="p w12" id="${id}"><h2><b>Global cargo flows</b></h2><p class="note">${shpErr?esc(shpErr):"Loading…"}</p></section>`;
+const cpChg=c=>c.ly[0]?(c.wk[0]/c.ly[0]-1)*100:null;
+P.mapMain=()=>{if(!SHP)return mapWait("p-map");const L1=(k,l)=>`<button class="chipb" data-mlayer="${k}" aria-pressed="${!!mapUi[k]}">${l}</button>`;
+ return`<section class="p ${mapUi.big?"w12":"w8"}" id="p-map"><h2><b>Global cargo flows</b><span>${L1("lanes","Lanes")} ${L1("cps","Chokepoints")} ${L1("tw","Taiwan exports")}</span></h2>
+ <div class="mapbox"><svg id="wmap" role="img" aria-label="World map of shipping lanes and chokepoints"></svg>
+ <div class="mzc"><button data-mz="in" aria-label="Zoom in">+</button><button data-mz="out" aria-label="Zoom out">−</button><button data-mz="reset" aria-label="Reset view">⟲</button><span id="mzlvl"></span></div>
+ <div class="mzc r"><button data-mz="big" class="wide">${mapUi.big?"Shrink":"Expand"}</button><button data-mz="fs" class="wide">Full screen</button></div>
+ <div class="mzhint">Hold Ctrl (⌘ on Mac) and scroll to zoom, or use + −</div></div>
+ <div class="mlegend"><span><i style="background:${STC.normal}"></i>Normal</span><span><i style="background:${STC.reduced}"></i>Reduced</span><span><i style="background:${STC.severe}"></i>Severe</span><span><i class="ln"></i>Container lane</span><span><i class="ln tw"></i>Taiwan exports</span><span><i class="ln al"></i>Disrupted</span></div>
+ <p class="note">Ship counts: ${esc(SHP.window)}, IMF PortWatch. Click a lane, chokepoint or flow for detail.</p></section>`};
+function mapItem(id){if(!SHP||!id)return null;return SHP.chokepoints.find(x=>x.id===id)&&{k:"cp",x:SHP.chokepoints.find(x=>x.id===id)}||SHP.lanes.find(x=>x.id===id)&&{k:"lane",x:SHP.lanes.find(x=>x.id===id)}||SHP.twflows.find(x=>x.id===id)&&{k:"tw",x:SHP.twflows.find(x=>x.id===id)}}
+const stBadge=s=>`<span class="vb" style="border-color:${STC[s]};color:${STC[s]}">${STL[s]}</span>`;
+P.mapSide=()=>{if(!SHP)return"";const it=mapItem(mapUi.sel);let b="";
+ if(!it){const sev=SHP.chokepoints.filter(c=>c.status==="severe"),red=SHP.chokepoints.filter(c=>c.status==="reduced");
+  b=`<p style="margin:0 0 10px">${sev.length} chokepoints severely disrupted, ${red.length} reduced, ${SHP.chokepoints.length-sev.length-red.length} normal.</p>
+  ${sev.concat(red).map(c=>`<div class="mrow click" data-msel="${c.id}"><span>${esc(nm(c))}</span>${stBadge(c.status)}<span class="mono ${cls(cpChg(c))}">${pct(cpChg(c))}</span></div>`).join("")}
+  <p class="note">Select anything on the map to see the detail here.</p>`}
+ else if(it.k==="cp"){const c=it.x,ch=cpChg(c);
+  b=`<div class="big" style="font-size:24px">${esc(nm(c))}</div><p>${stBadge(c.status)} <span class="mono ${cls(ch)}">${pct(ch)}</span> <span class="sub" style="display:inline">ships/day vs a year ago</span></p>
+  <table><tbody><tr><td>Ships/day</td><td class="n">${f(c.wk[0],1)}</td><td class="n flat">${f(c.ly[0],1)}</td></tr><tr><td>Containers/day</td><td class="n">${f(c.wk[1],1)}</td><td class="n flat">${f(c.ly[1],1)}</td></tr><tr><td>Tankers/day</td><td class="n">${f(c.wk[2],1)}</td><td class="n flat">${f(c.ly[2],1)}</td></tr></tbody></table>
+  <p class="sub" style="text-align:right">this week · a year ago</p><p style="margin-top:8px" data-notr>${esc(c.note)}</p>`}
+ else if(it.k==="lane"){const l=it.x,via=l.via.map(i=>SHP.chokepoints.find(c=>c.id===i)).filter(Boolean);
+  b=`<div class="big" style="font-size:22px">${esc(nm(l))}</div>
+  ${l.rate?`<p><span class="mono" style="font-size:22px">$${f(l.rate.now,0)}</span> <span class="sub" style="display:inline">per 40ft · ${esc(l.rate.route)}</span> <span class="mono ${cls(l.rate.wow)}">${l.rate.wow?sg(l.rate.wow)+l.rate.wow+"% w/w":"flat w/w"}</span></p>`:""}
+  ${via.length?`<h3 class="mh">Passes through</h3>${via.map(c=>`<div class="mrow click" data-msel="${c.id}"><span>${esc(nm(c))}</span>${stBadge(c.status)}<span class="mono ${cls(cpChg(c))}">${pct(cpChg(c))}</span></div>`).join("")}`:""}
+  <p style="margin-top:8px" data-notr>${esc(l.note)}</p>`}
+ else{const t=it.x;b=`<div class="big" style="font-size:22px">${esc(nm(t))}</div><p><span class="mono" style="font-size:22px">US$${f(t.val,2)}B</span> <span class="sub" style="display:inline">${esc(ymLabel(SHP.taiwan.month))}</span>${t.yoy!=null?` <span class="mono up">+${t.yoy}% y/y</span>`:""}</p><p data-notr>${esc(t.note)}</p>`}
+ return`<section class="p" id="p-mside"><h2><b>${it?"Detail":"This week"}</b>${it?`<button class="btn" style="min-height:30px;padding:2px 10px" data-msel="">Clear</button>`:`<span>${esc(SHP.asof)}</span>`}</h2>${b}</section>`};
+P.mapCp=()=>{if(!SHP)return"";const rows=SHP.chokepoints.slice().sort((a,b)=>cpChg(a)-cpChg(b));
+ return`<section class="p w6" id="p-mcp"><h2><b>Chokepoints</b><span>ships/day · 6-day avg</span></h2><table class="stack"><thead><tr><th>Chokepoint</th><th>Ships/day</th><th>vs year ago</th><th>Containers/day</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(c=>`<tr class="click" data-msel="${c.id}"><td class="t" style="font-family:Geist,'Noto Sans TC',system-ui,sans-serif">${esc(nm(c))}</td><td class="n">${f(c.wk[0],1)}</td><td class="n ${cls(cpChg(c))}">${pct(cpChg(c))}</td><td class="n">${f(c.wk[1],1)}</td><td class="n">${stBadge(c.status)}</td></tr>`).join("")}</tbody></table>
+ <p class="note">Counts come from ship transponders (AIS). Ships that switch them off are missed: this is why Hormuz looks near zero.</p></section>`};
+P.mapRates=()=>{if(!SHP)return"";const w=SHP.wci;
+ return`<section class="p w6" id="p-mrate"><h2><b>Container freight rates</b><span>Drewry WCI · ${esc(w.date)}</span></h2>
+ <div class="big">$${f(w.comp,0)}<span class="sub" style="display:inline;font-size:14px"> per 40ft · composite <b class="${cls(w.wow)}">${sg(w.wow)}${w.wow}% w/w</b></span></div><p class="sub">${esc(w.yoy_note)}</p>
+ <table><thead><tr><th>Route</th><th>$/40ft</th><th>w/w</th></tr></thead><tbody>${w.routes.map(r=>`<tr><td class="t" style="font-family:Geist,'Noto Sans TC',system-ui,sans-serif">${esc(r[0])}</td><td class="n">${f(r[1],0)}</td><td class="n ${cls(r[2])}">${r[2]?sg(r[2])+r[2]+"%":"flat"}</td></tr>`).join("")}</tbody></table>
+ <p class="note" data-notr>${esc(w.outlook)}</p></section>`};
+P.mapTw=()=>{if(!SHP)return"";const t=SHP.taiwan;const R=(l,v,y)=>`<tr><td>${l}</td><td class="n">US$${f(v,2)}B</td><td class="n ${y!=null?cls(y):""}">${y!=null?"+"+y+"%":"—"}</td></tr>`;
+ return`<section class="p w6" id="p-mtw"><h2><b>Taiwan trade</b><span>${esc(ymLabel(t.month))} · y/y</span></h2><table><tbody>
+ ${R("Exports",t.exports,t.exports_yoy)}${R("ICT products",t.ict,t.ict_yoy)}${R("To US",t.us,t.us_yoy)}${R("Export orders",t.orders,t.orders_yoy)}${R("Trade surplus",t.surplus,null)}</tbody></table>
+ <p class="note">All monthly records. Ministry of Finance and Ministry of Economic Affairs, preliminary. Type <b>TW</b> for company revenue.</p></section>`};
+P.mapStocks=()=>{if(!SHP)return"";const us=SHP.tickers.filter(x=>!x[0].startsWith("TW:")),tw=SHP.tickers.filter(x=>x[0].startsWith("TW:"));
+ return`<section class="p w6" id="p-mstk"><h2><b>Shipping stocks</b>${G?`<span class="live">Google Finance · ${esc(ago(G.at))}</span>`:""}</h2><table><tbody>${us.map(([t,n])=>qRow(t,n)).join("")}
+ ${tw.map(([t,n])=>{const g=gq(t);return`<tr><td class="t">${esc(t.slice(3))}<span class="sub">${esc(n)}</span></td><td class="n">${g?f(g.px,2):"—"}</td><td class="n">${g?pct(g.pc):"—"}</td><td class="n flat" style="font-size:12px">${g?"GF · "+esc(ago(g.at)):""}</td></tr>`}).join("")}</tbody></table>
+ <div class="bar">${btn("mstk","Refresh",needAV(us.map(x=>x[0])))}</div>${errP("mstk")}</section>`};
+P.mapSrc=()=>{if(!SHP)return"";return`<section class="p w6" id="p-msrc"><h2><b>Sources</b><span>updated ${esc(SHP.asof)}</span></h2><ul class="srcl">${SHP.sources.filter(s=>safeUrl(s[1])).map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join("")}</ul>
+ <p class="note">${landFull?"":"Coastlines are simplified until the detailed outline loads. "}Lanes are schematic routes, not ship tracks. Refreshed weekly.</p></section>`};
+let mapRO=null,MZ={k:1,x:0,y:0},mzWH="",mzDrag=false;
+function mzApply(){const svg=document.getElementById("wmap");if(!svg)return;const g=svg.querySelector("#mzg");if(!g)return;
+ g.setAttribute("transform",`translate(${MZ.x.toFixed(1)},${MZ.y.toFixed(1)}) scale(${MZ.k.toFixed(3)})`);
+ g.querySelectorAll(".cp").forEach(c=>c.setAttribute("transform",`translate(${c.dataset.px},${c.dataset.py}) scale(${(1/MZ.k).toFixed(3)})`));
+ svg.classList.toggle("zin",MZ.k>=1.8);svg.style.touchAction=MZ.k>1.01?"none":"pan-y";
+ const z=document.getElementById("mzlvl");if(z)z.textContent=MZ.k>1.01?MZ.k.toFixed(1)+"×":""}
+function mzSet(k,cx,cy){const svg=document.getElementById("wmap");if(!svg)return;const W=+svg.dataset.w,H=+svg.dataset.h;
+ k=Math.max(1,Math.min(10,k));if(cx==null){cx=W/2;cy=H/2}
+ MZ.x=cx-(cx-MZ.x)*(k/MZ.k);MZ.y=cy-(cy-MZ.y)*(k/MZ.k);MZ.k=k;
+ MZ.x=Math.min(0,Math.max(W-W*k,MZ.x));MZ.y=Math.min(0,Math.max(H-H*k,MZ.y));mzApply()}
+function mzPan(dx,dy){const svg=document.getElementById("wmap");const W=+svg.dataset.w,H=+svg.dataset.h;MZ.x=Math.min(0,Math.max(W-W*MZ.k,MZ.x+dx));MZ.y=Math.min(0,Math.max(H-H*MZ.k,MZ.y+dy));mzApply()}
+function mzBind(svg){const box=svg.parentNode,pt=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*(+svg.dataset.w/r.width),(e.clientY-r.top)*(+svg.dataset.h/r.height)]};
+ svg.onwheel=e=>{const free=mapUi.big||document.fullscreenElement===box;if(!(e.ctrlKey||e.metaKey||free)){const h=box.querySelector(".mzhint");if(h){h.classList.add("on");clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove("on"),1400)}return}
+  e.preventDefault();const[x,y]=pt(e);const dy=Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*33:e.deltaY));mzSet(MZ.k*Math.exp(-dy*(Math.abs(dy)<20?0.012:0.0035)),x,y)};
+ const P2=new Map();let start=null,moved=0;
+ svg.onpointerdown=e=>{P2.set(e.pointerId,pt(e));moved=0;start={x:MZ.x,y:MZ.y,k:MZ.k,pts:[...P2.values()].map(p=>p.slice())};mzDrag=false};
+ svg.onpointermove=e=>{if(!P2.has(e.pointerId))return;P2.set(e.pointerId,pt(e));const ps=[...P2.values()];
+  if(ps.length===1&&start.pts.length===1){const dx=ps[0][0]-start.pts[0][0],dy=ps[0][1]-start.pts[0][1];moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+   if(moved>4&&MZ.k>1.01){if(!mzDrag){mzDrag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}MZ.x=start.x;MZ.y=start.y;mzPan(dx,dy)}}
+  else if(ps.length===2&&start.pts.length===2){e.preventDefault();const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(ps[0][0]+ps[1][0])/2,(ps[0][1]+ps[1][1])/2];mzDrag=true;moved=99;
+   MZ.x=start.x;MZ.y=start.y;MZ.k=start.k;mzSet(start.k*d(ps[0],ps[1])/Math.max(10,d(start.pts[0],start.pts[1])),m[0],m[1])}};
+ const up=e=>{P2.delete(e.pointerId);if(P2.size<2)start={x:MZ.x,y:MZ.y,k:MZ.k,pts:[...P2.values()].map(p=>p.slice())};setTimeout(()=>{mzDrag=false},0)};
+ svg.onpointerup=up;svg.onpointercancel=up;
+ svg.ondblclick=e=>{e.preventDefault();const[x,y]=pt(e);mzSet(MZ.k*2,x,y)};
+ box.querySelectorAll("[data-mz]").forEach(b=>b.onclick=()=>{const a=b.dataset.mz;
+  if(a==="in")mzSet(MZ.k*1.6);else if(a==="out")mzSet(MZ.k/1.6);else if(a==="reset"){MZ={k:1,x:0,y:0};mzApply()}
+  else if(a==="big"){mapUi.big=mapUi.big?0:1;saveMap();MZ={k:1,x:0,y:0};rerender();const m=document.getElementById("p-map");if(m)m.scrollIntoView({block:"nearest"})}
+  else if(a==="fs"){if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else if(box.requestFullscreen){box.requestFullscreen().catch(()=>{mapUi.big=1;saveMap();rerender()})}else{mapUi.big=1;saveMap();rerender()}}})}
+function drawMap(){const svg=document.getElementById("wmap");if(!svg||!SHP||!window.d3||!d3.geoNaturalEarth1)return;
+ if(!LAND)LAND=landLo();loadLand();const box=svg.parentNode,fs=document.fullscreenElement===box;
+ const W=svg.clientWidth;if(!W)return;const H=fs?box.clientHeight:Math.round(W*(mapUi.big?0.56:0.5));svg.style.height=fs?"100%":H+"px";
+ if(mzWH!==W+"x"+H){mzWH=W+"x"+H;MZ={k:1,x:0,y:0}}svg.dataset.w=W;svg.dataset.h=H;
+ const proj=d3.geoNaturalEarth1().rotate([-140,0]);const sc=Math.min(W/5.6,H/2.6);proj.scale(sc).translate([W/2,H*0.53]);
+ const path=d3.geoPath(proj),sel=mapUi.sel,NS='vector-effect="non-scaling-stroke"';let o="";
+ o+=`<g id="mzg"><path d="${path({type:"Sphere"})}" fill="#0c0e11" stroke="rgba(255,255,255,.08)" ${NS}/><path d="${path(d3.geoGraticule10())}" fill="none" stroke="rgba(255,255,255,.035)" ${NS}/>`;
+ o+=`<g fill="#1d2026" stroke="#2c3038" stroke-width=".6">${LAND.map(f=>`<path d="${path(f)||""}" ${NS}/>`).join("")}</g>`;
+ const line=(c,cls2,w,col,extra,tt)=>`<path class="${cls2}" d="${path({type:"LineString",coordinates:c})||""}" stroke="${col}" stroke-width="${w}" fill="none" ${NS} ${extra||""}>${tt?`<title>${esc(tt)}</title>`:""}</path>`;
+ if(mapUi.lanes)SHP.lanes.forEach(l=>{const col=l.alert?STC.severe:"var(--acc)",w=1+l.w*.55,on=sel===l.id;
+  o+=line(l.path,"lane",w,col,`opacity="${on?.95:.45}"${l.dash?' stroke-dasharray="5 5"':""}`)+line(l.path,"flow",Math.max(1.6,w*.7),on?"#fff":col,`opacity=".9"`)+line(l.path,"hit",14,"transparent",`data-msel="${l.id}" pointer-events="stroke"`,nm(l))});
+ if(mapUi.tw)SHP.twflows.forEach(t=>{const w=1.2+t.val/5,on=sel===t.id;o+=line(t.path,"lane",w,"#5ec8e5",`opacity="${on?.95:.5}"`)+line(t.path,"flow tw",Math.max(1.6,w*.6),on?"#fff":"#9be3f5",`opacity=".9"`)+line(t.path,"hit",14,"transparent",`data-msel="${t.id}" pointer-events="stroke"`,nm(t))});
+ if(mapUi.cps)SHP.chokepoints.forEach(c=>{const p=proj([c.lon,c.lat]);if(!p)return;const r=3+Math.sqrt(c.ly[0])/3.2,col=STC[c.status],on=sel===c.id;
+  o+=`<g class="cp" data-msel="${c.id}" data-px="${p[0].toFixed(1)}" data-py="${p[1].toFixed(1)}" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})" style="cursor:pointer">${c.status==="severe"?`<circle class="pulse" r="${r}" fill="none" stroke="${col}"/>`:""}<circle r="${r}" fill="${col}" fill-opacity=".85" stroke="${on?"#fff":"#0c0e11"}" stroke-width="${on?2:1}"/><title>${esc(nm(c))}: ${c.wk[0].toFixed(1)}/day (${pct(cpChg(c))} y/y)</title>
+  <text x="${r+5}" y="4" class="mlab${on||c.status==="severe"?"":" opt"}">${esc(nm(c))}</text></g>`});
+ o+="</g>";svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=o;mzApply();
+ svg.querySelectorAll("[data-msel]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();if(mzDrag)return;mapUi.sel=e.dataset.msel===mapUi.sel?null:e.dataset.msel;saveMap();rerender()});
+ mzBind(svg);
+ if(!mapRO){mapRO=new ResizeObserver(en=>{const r=en[0].contentRect,k=Math.round(r.width)+"x"+Math.round(r.height);if(k!==mapRO._k){mapRO._k=k;drawMap()}});document.addEventListener("fullscreenchange",()=>{MZ={k:1,x:0,y:0};mzWH="";drawMap()})}
+ if(mapRO._el!==box){mapRO.disconnect();mapRO._el=box;mapRO._k=Math.round(box.clientWidth)+"x"+Math.round(box.clientHeight);mapRO.observe(box)}else mapRO._k=Math.round(box.clientWidth)+"x"+Math.round(box.clientHeight)}
+
+/* ---------- COMPS: valuation & fundamentals comparison ---------- */
+let CMP=null,cmpErr=null;
+fetch("comps.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{CMP=j;rerender()}).catch(()=>{cmpErr="Couldn't load the comps file.";rerender()});
+const cmpUi=Object.assign({sort:"mcap",dir:-1,tsort:"ytd",tdir:-1,view:"val"},store.get("tape-comps",{}));
+const med=a=>{const v=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!v.length)return null;const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
+const offHi=g=>g&&g.hi52?(g.px/g.hi52-1)*100:null;
+function rangeBar(g){if(!g||g.hi52==null||g.lo52==null||g.hi52<=g.lo52)return"—";const p=Math.max(0,Math.min(100,(g.px-g.lo52)/(g.hi52-g.lo52)*100));
+ return`<span class="rbar" title="52-week range ${f(g.lo52)}–${f(g.hi52)}"><i style="left:${p.toFixed(1)}%"></i></span>`}
+const fund=t=>CMP&&CMP.fund&&CMP.fund[t]||null;
+/* every metric in one place: value for sorting/medians, and how to print it */
+const M={
+ px:{l:"Price",v:t=>{const g=gq(t);return g?g.px:null},p:v=>f(v)},
+ pc:{l:"Day",v:t=>{const g=gq(t);return g?g.pc:null},p:v=>pct(v),c:1},
+ mcap:{l:"Mkt cap $B",v:t=>{const g=gq(t);return g&&g.mcap?g.mcap/1e9:null},p:v=>f(v,0),med:1},
+ pe:{l:"P/E TTM",v:t=>{const g=gq(t);if(!g||g.eps==null)return null;return g.eps>0?g.px/g.eps:null},p:v=>f(v,1),med:1},
+ fpe:{l:"Fwd P/E",v:t=>{const g=gq(t),F=fund(t);return g&&F&&F.eps_fwd>0?g.px/F.eps_fwd:null},p:v=>f(v,1),med:1},
+ rev:{l:"EPS est. 30d",v:t=>{const F=fund(t);return F&&F.eps_fwd&&F.eps_fwd_30d?(F.eps_fwd/F.eps_fwd_30d-1)*100:null},p:v=>pct(v),c:1,med:1},
+ ev:{l:"EV/EBITDA",v:t=>{const g=gq(t),F=fund(t);if(!g||!g.mcap||!F||!(F.ebitda_ttm>0))return null;return(g.mcap+(F.debt||0)-(F.cash||0))/F.ebitda_ttm},p:v=>f(v,1),med:1},
+ off:{l:"Off 52w high",v:t=>offHi(gq(t)),p:v=>pct(v),c:1,med:1},
+ rng:{l:"52-week range",v:t=>offHi(gq(t)),p:(v,t)=>rangeBar(gq(t))},
+ ern:{l:"Next earnings",v:t=>CMP.earnings&&CMP.earnings[t]||null,p:v=>v?esc(v):"—",s:1},
+ rttm:{l:"Revenue TTM $B",v:t=>{const F=fund(t);return F&&F.rev_ttm?F.rev_ttm/1e9:null},p:v=>f(v,1),med:1},
+ rg:{l:"Revenue y/y (qtr)",v:t=>{const F=fund(t);return F&&F.q_rev&&F.q_rev_ly?(F.q_rev/F.q_rev_ly-1)*100:null},p:v=>pct(v),c:1,med:1},
+ gm:{l:"Gross margin",v:t=>{const F=fund(t);return F&&F.gp_ttm!=null&&F.rev_ttm?F.gp_ttm/F.rev_ttm*100:null},p:v=>v==null?"—":f(v,1)+"%",med:1},
+ om:{l:"Op. margin",v:t=>{const F=fund(t);return F&&F.oi_ttm!=null&&F.rev_ttm?F.oi_ttm/F.rev_ttm*100:null},p:v=>v==null?"—":f(v,1)+"%",c:1,med:1},
+ ebitda:{l:"EBITDA TTM $B",v:t=>{const F=fund(t);return F&&F.ebitda_ttm!=null?F.ebitda_ttm/1e9:null},p:v=>f(v,1),med:1},
+ ncash:{l:"Net cash $B",v:t=>{const F=fund(t);return F&&(F.cash!=null||F.debt!=null)?((F.cash||0)-(F.debt||0))/1e9:null},p:v=>f(v,1),c:1},
+ beta:{l:"Beta",v:t=>{const g=gq(t);return g?g.beta:null},p:v=>f(v,2),med:1},
+ per:{l:"Latest filing",v:t=>{const F=fund(t);return F&&F.period||null},p:v=>v?esc(v):"—",s:1}};
+const VIEWC={val:["px","pc","mcap","pe","fpe","ev","rev","off","rng","ern"],fund:["rttm","rg","gm","om","ebitda","ncash","beta","per"]};
+/* flags: Google's P/E vs price/EPS, missing fundamentals, negative earnings */
+function cmpFlag(t){const g=gq(t);if(!g)return"";const out=[];
+ if(g.eps!=null&&g.eps<=0)out.push("Negative trailing earnings: P/E not meaningful");
+ if(g.pe!=null&&g.eps>0){const c=g.px/g.eps;if(Math.abs(c-g.pe)/c>0.15)out.push(`Google's P/E (${f(g.pe,1)}) doesn't match price ÷ EPS (${f(c,1)}): data may lag a split or report`)}
+ const F=fund(t);if(F&&F.note)out.push(F.note);
+ return out.length?`<span class="cflag" title="${esc(out.join(" · "))}">!</span>`:""}
+P.comps=()=>{if(!CMP)return`<section class="p w12" id="p-cmp"><h2><b>Comps</b></h2><p class="note">${cmpErr?esc(cmpErr):"Loading…"}</p></section>`;
+ const cols=VIEWC[cmpUi.view]||VIEWC.val,n=cols.length+1;
+ const th=k=>`<th><button class="thb" data-csort="${k}">${M[k].l}${cmpUi.sort===k?(cmpUi.dir<0?" ▾":" ▴"):""}</button></th>`;
+ const cell=(k,t)=>{const v=M[k].v(t);return`<td class="n${M[k].c&&v!=null?" "+cls(v):""}"${k==="ern"||k==="per"?' style="font-size:12px"':""}>${v==null&&k!=="rng"?"—":M[k].p(v,t)}</td>`};
+ const sortV=t=>cmpUi.sort==="t"?t:M[cmpUi.sort]?M[cmpUi.sort].v(t):null;
+ const body=CMP.groups.map(gp=>{const rows=gp.tickers.slice();
+  rows.sort((a,b)=>{const x=sortV(a[0]),y=sortV(b[0]);if(x==null)return 1;if(y==null)return-1;return(x<y?-1:x>y?1:0)*cmpUi.dir});
+  const mrow=`<tr class="medr"><td class="t">Median</td>${cols.map(k=>{if(!M[k].med)return"<td></td>";const v=med(gp.tickers.map(r=>M[k].v(r[0])));return`<td class="n">${v==null?"":M[k].p(v)}</td>`}).join("")}</tr>`;
+  return`<tr class="grp"><td colspan="${n}">${esc(LANG==="zh"&&gp.zh?gp.zh:gp.name)}</td></tr>`+rows.map(([t,nm2])=>`<tr class="click" data-t="${esc(t)}"><td class="t">${esc(t)}${cmpFlag(t)}<span class="sub">${esc(nm2)}</span></td>${cols.map(k=>cell(k,t)).join("")}</tr>`).join("")+mrow}).join("");
+ const have=Object.keys(CMP.fund||{}).length,tot=CMP.groups.reduce((a,g)=>a+g.tickers.length,0);
+ return`<section class="p w12" id="p-cmp"><h2><b>Comps · AI hardware chain</b><span><button class="chipb" data-cview="val" aria-pressed="${cmpUi.view==="val"}">Valuation</button> <button class="chipb" data-cview="fund" aria-pressed="${cmpUi.view==="fund"}">Growth & margins</button></span></h2>
+ <div class="scroll"><table class="comps"><thead><tr><th><button class="thb" data-csort="t">Ticker${cmpUi.sort==="t"?(cmpUi.dir<0?" ▾":" ▴"):""}</button></th>${cols.map(th).join("")}</tr></thead><tbody>${body}</tbody></table></div>
+ ${have<tot?`<p class="note">Fundamentals loaded for ${have} of ${tot} companies; a weekday task adds about three a day.</p>`:""}
+ <p class="note">${cmpUi.view==="val"?"P/E TTM = price ÷ trailing GAAP EPS. Fwd P/E = price ÷ analysts' average EPS estimate for the next fiscal year (usually adjusted, non-GAAP, so it's lower than trailing by construction). EPS est. 30d = how much that estimate moved in a month. EV/EBITDA = (market cap + debt − cash) ÷ trailing EBITDA.":"From SEC filings (10-Q/10-K), trailing four quarters. Revenue y/y compares the latest quarter with the same quarter a year earlier. Net cash = cash and short-term investments minus total debt."} Prices and market cap: Google Finance. Estimates: Alpha Vantage. ! marks a data problem: hover it.</p></section>`};
+P.compsTw=()=>{if(!TW||!CMP)return"";
+ const rows=TW.companies.map(c=>{const g=gq("TW:"+c.code),m=twStats(c);return{c,g,yoy:m.yoy,ytd:m.ytd,pe:g&&g.eps>0?g.px/g.eps:null,off:offHi(g),pc:g?g.pc:null}});
+ const k=cmpUi.tsort;rows.sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return-1;return(x<y?-1:x>y?1:0)*cmpUi.tdir});
+ const th=(k2,l)=>`<th><button class="thb" data-tsort="${k2}">${l}${cmpUi.tsort===k2?(cmpUi.tdir<0?" ▾":" ▴"):""}</button></th>`;
+ return`<section class="p w12" id="p-cmptw"><h2><b>Taiwan chain · valuation vs revenue momentum</b><span>${esc(ymLabel(TW.latest))} revenue · TWD</span></h2>
+ <div class="scroll"><table class="comps"><thead><tr><th>Company</th><th>Price</th>${th("pc","Day")}${th("pe","P/E")}${th("off","Off 52w high")}<th>52-week range</th>${th("yoy","Revenue y/y")}${th("ytd","YTD y/y")}</tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" data-tw="${esc(r.c.code)}"><td class="t">${esc(LANG==="zh"?r.c.zh:r.c.en)}<span class="sub">${esc(r.c.code)} · ${esc(TW.groups[r.c.group]||"")}</span></td><td class="n">${r.g?f(r.g.px,r.g.px>=1000?0:2):"—"}</td><td class="n">${r.g?pct(r.pc):"—"}</td><td class="n">${r.pe!=null?f(r.pe,1):"—"}</td><td class="n ${cls(r.off)}">${pct(r.off)}</td><td class="n">${rangeBar(r.g)}</td><td class="n ${cls(r.yoy)}">${pct(r.yoy)}</td><td class="n ${cls(r.ytd)}">${pct(r.ytd)}</td></tr>`).join("")}</tbody></table></div>
+ <p class="note">Fast revenue growth on a low P/E can mean the market doubts it will last, or that it hasn't caught up yet. That gap is where to start digging.</p></section>`};
+
+const VIEWS={
+ comps:()=>P.comps()+P.compsTw(),
+ map:()=>P.mapMain()+P.mapSide()+P.mapCp()+P.mapRates()+P.mapTw()+P.mapStocks()+P.mapSrc(),
+ front:()=>P.frHead()+P.frFlow()+P.frSide()+P.frCheck(),
+ top:()=>P.idx()+P.prox()+P.rates()+P.wl()+P.movers()+P.fed()+P.twGroups(1)+P.frMini()+P.eco()+P.fx()+P.cmdty()+P.news()+P.src(),
+ eq:()=>P.wl()+P.movers()+eqAll()+P.prox(), rates:()=>P.rates()+P.fed()+P.eco(), fed:()=>P.fed()+P.rates()+P.eco(),
+ fx:()=>P.fx()+P.rates()+P.cmdty(), cmdty:()=>P.cmdty()+P.fx()+P.news(), eco:()=>P.eco()+P.fed()+P.news(),
+ news:()=>P.news()+P.idx(), ask:()=>P.ask()+P.idx(), help:()=>P.help()+P.src(),
+ tw:()=>P.twGroups()+P.twTable()};
+let cur={view:"top",sec:null};
+const tried={};
+function show(view,sec){
+ cur={view,sec};
+ const ae=document.activeElement,keepQ=$("#q")?$("#q").value:null,keepA=$("#ans")?$("#ans").textContent:null;
+ main.innerHTML=sec?(sec.startsWith("TW:")?P.twDetail(sec.slice(3))+P.twGroups(1):secPage(sec)+P.frForUs(sec)+(P.twForUs(sec)||P.prox())+P.news()):(VIEWS[view]||VIEWS.top)();
+ if(keepQ!=null&&$("#q")){$("#q").value=keepQ;$("#ans").textContent=keepA}
+ document.querySelectorAll("nav a").forEach(a=>{if(!sec&&a.dataset.c.toLowerCase()===(VIEWS[view]?view:"top"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ bind();drawAll();drawMap();{const t=document.querySelector(".frtabs"),c=t&&t.querySelector("[aria-current=true]");if(c&&(c.offsetLeft+c.offsetWidth>t.scrollLeft+t.clientWidth||c.offsetLeft<t.scrollLeft))t.scrollLeft=c.offsetLeft-8}setTimeout(()=>main.classList.add("ready"),400);
+ if(sec&&!sec.startsWith("TW:")&&!tried[sec]&&(!L.q[sec]||Date.now()-L.q[sec].at>9e5||!getS(sec))){tried[sec]=1;loadSec(sec)}
+}
+let rr=0;function rerender(){if(rr)return;rr=requestAnimationFrame(()=>{rr=0;show(cur.view,cur.sec)})}
+function route(){const h=(location.hash||"#top").slice(1).toLowerCase();
+ if(h==="map")return show("map",null);
+ if(h==="comps")return show("comps",null);
+ if(h==="front"||h.startsWith("front-")){const id=h.slice(6);if(id)frUi.sec=id;saveFr();return show("front",null)}
+ if(/^tw-\d{4}$/.test(h))return show(null,"TW:"+h.slice(3));
+ if(h.startsWith("sec-")){const t=h.slice(4).toUpperCase();if(/^[A-Z0-9.\-]{1,10}$/.test(t))return show(null,t)}
+ show(VIEWS[h]?h:"top",null)}
+function go(h){if(location.hash==="#"+h)route();else location.hash=h}
+function run(raw){
+ const s=raw.trim().toUpperCase().replace(/<?GO>?$/,"").trim();if(!s)return;
+ const w=s.split(/\s+/);
+ if(w[0]==="ASK"){const q=raw.trim().slice(3).trim();go("ask");setTimeout(()=>{if(q&&$("#q")){$("#q").value=q;ask()}},50);return say("Asking…")}
+ if(w[0]==="WL"&&w[2]){const t=w[2];if(!/^[A-Z0-9.\-]{1,10}$/.test(t))return say("That doesn't look like a ticker.");if(w[1]==="ADD"&&!wl.includes(t))wl.push(t);if(w[1]==="DEL")wl=wl.filter(x=>x!==t);saveWl();say(`Watchlist: ${wl.join(", ")}`);return go("eq")}
+ if(w[0]==="MAP")return go("map");
+ if(w[0]==="COMPS"||w[0]==="COMP")return go("comps");
+ if(w[0]==="FRONT"){if(!w[1])return go("front");const a=w[1],s=FR&&FR.sectors.find(x=>x.id.toUpperCase()===a||(x.alias||[]).includes(a));if(!s)return say("Sectors: BIO, PROG, ROBO, SMR, QC");say(s.name);return go("front-"+s.id)}
+ if(w[0]==="TW"&&/^\d{4}$/.test(w[1]||""))return go("tw-"+w[1]);
+ if(/^\d{4}$/.test(w[0])){say("Taiwan "+w[0]);return go("tw-"+w[0])}
+ const fn=FN.find(x=>x[0]===w[0]);if(fn&&w.length===1){say(fn[2]);return go(fn[0].toLowerCase())}
+ if(w[0]==="FED")return go("fed");
+ const t=(w[0]==="EQ"?w[1]:w[0])||"";
+ if(t&&/^[A-Z0-9.\-]{1,10}$/.test(t)){say(`${t} US Equity`);return go("sec-"+t.toLowerCase())}
+ say("Unknown function. Type HELP.");
+}
+function say(t){msg.textContent=t}
+function bind(){
+ main.querySelectorAll("tr.click").forEach(r=>r.onclick=ev=>{if(ev.target.closest("a"))return;if(r.dataset.tw)return go("tw-"+r.dataset.tw);run(r.dataset.t)});
+ main.querySelectorAll("[data-twsort]").forEach(b=>b.onclick=()=>{twSort=b.dataset.twsort;rerender()});
+ main.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+  if(a==="prox")loadQuotes("prox",PROX.map(x=>x[0]));if(a==="wl")loadQuotes("wl",wl);if(a==="rates")loadYields();if(a==="movers")loadMovers();if(a==="news")loadNews();
+  if(a==="mstk"&&SHP)loadQuotes("mstk",SHP.tickers.filter(x=>!x[0].startsWith("TW:")).map(x=>x[0]));
+  if(a.startsWith("fr-")&&FR){const s=frSec(a.slice(3));if(s)loadQuotes(a,s.tickers.map(x=>x[0]))}
+  if(a==="secq"){const t=b.dataset.t;task("sec-"+t,async()=>{await getQuote(t,true);if(!L.s[t])await getSeries(t)})}});
+ const b=$("#wlbtn");if(b)b.onclick=()=>{const t=cur.sec;wl=wl.includes(t)?wl.filter(x=>x!==t):[...wl,t];saveWl();rerender()};
+ main.querySelectorAll(".chips button").forEach(c=>c.onclick=()=>{$("#q").value=c.dataset.q;ask()});
+ const ab=$("#askbtn");if(ab)ab.onclick=ask;
+ main.querySelectorAll("[data-frsec]").forEach(b=>b.onclick=()=>go("front-"+b.dataset.frsec));
+ main.querySelectorAll("[data-frstage]").forEach(b=>b.onclick=()=>{const n=+b.dataset.frstage,o=frUi.open[frUi.sec]||[frRec(frMonth(),frUi.sec).stage];frUi.open[frUi.sec]=o.includes(n)?o.filter(x=>x!==n):[...o,n];saveFr();rerender()});
+ main.querySelectorAll("[data-fropen]").forEach(b=>b.onclick=()=>{frUi.open[frUi.sec]=b.dataset.fropen==="all"?[1,2,3,4,5]:[];saveFr();rerender()});
+ main.querySelectorAll("[data-fritem]").forEach(b=>b.onclick=()=>{const k=b.dataset.fritem;frUi.it[k]=!frUi.it[k];saveFr();rerender()});
+ main.querySelectorAll("[data-frjump]").forEach(r=>r.onclick=()=>{const[sid,iid]=r.dataset.frjump.split("|");const it=frRec(frMonth(),sid).items.find(x=>x.id===iid);frUi.it[iid]=true;if(it){const st=+it.slot[1];const o=frUi.open[sid]||[frRec(frMonth(),sid).stage];if(!o.includes(st))frUi.open[sid]=[...o,st]}saveFr();go("front-"+sid);setTimeout(()=>{const e=document.querySelector(`[data-fritem="${iid}"]`);if(e)e.scrollIntoView({block:"center"})},60)});
+ main.querySelectorAll("[data-mlayer]").forEach(b=>b.onclick=()=>{const k=b.dataset.mlayer;mapUi[k]=mapUi[k]?0:1;saveMap();rerender()});
+ main.querySelectorAll("#p-mside [data-msel],#p-mcp [data-msel]").forEach(b=>b.onclick=()=>{mapUi.sel=b.dataset.msel||null;saveMap();rerender()});
+ main.querySelectorAll("[data-cview]").forEach(b=>b.onclick=()=>{cmpUi.view=b.dataset.cview;if(!VIEWC[cmpUi.view].includes(cmpUi.sort)&&cmpUi.sort!=="t"){cmpUi.sort=cmpUi.view==="val"?"mcap":"rg";cmpUi.dir=-1}store.set("tape-comps",cmpUi);rerender()});
+ main.querySelectorAll("[data-csort]").forEach(b=>b.onclick=()=>{const k=b.dataset.csort;if(cmpUi.sort===k)cmpUi.dir*=-1;else{cmpUi.sort=k;cmpUi.dir=k==="t"||k==="ern"||k==="per"?1:-1}store.set("tape-comps",cmpUi);rerender()});
+ main.querySelectorAll("[data-tsort]").forEach(b=>b.onclick=()=>{const k=b.dataset.tsort;if(cmpUi.tsort===k)cmpUi.tdir*=-1;else{cmpUi.tsort=k;cmpUi.tdir=-1}store.set("tape-comps",cmpUi);rerender()});
+ const fm=$("#frmonth");if(fm)fm.onchange=()=>{frUi.month=fm.value;saveFr();rerender()};
+ const fn=$("#frnote");if(fn)fn.onchange=()=>store.set(fn.dataset.k,fn.value);
+}
+const ros=[];
+function chart(boxSel,series,opt){
+ const box=document.querySelector(boxSel);if(!box)return;const s=box.querySelector("svg");if(!s)return;const tip=box.querySelector(".tip");
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L0=54,R=12,T=12,B=24;const main0=series[0].pts;
+  const all=series.flatMap(z=>z.pts.map(p=>p.y).filter(v=>v!=null));let y0=Math.min(...all),y1=Math.max(...all);const pad=(y1-y0)*.08||1;y0-=pad;y1+=pad;
+  const xs=main0.map(p=>p.x),x0=Math.min(...xs),x1=Math.max(...xs)||1;
+  const X=v=>L0+(v-x0)/((x1-x0)||1)*(W-L0-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  const ticks=[0,1,2,3].map(i=>y0+(y1-y0)*i/3);const lab=opt.labels(main0,W);
+  s.innerHTML=ticks.map(v=>`<line x1="${L0}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end">${esc(opt.fy(v))}</text>`).join("")+
+   series.map(z=>{const p=z.pts.filter(q=>q.y!=null);return`<polyline fill="none" stroke="${z.c}" stroke-width="${z.w||2}" ${z.dash?'stroke-dasharray="4 3"':""} opacity="${z.o||1}" points="${p.map(q=>X(q.x).toFixed(1)+","+Y(q.y).toFixed(1)).join(" ")}"/>`}).join("")+
+   (opt.dots?main0.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="var(--panel)" stroke="var(--acc)" stroke-width="2"/>`).join(""):"")+
+   lab.map(p=>`<text x="${Math.min(W-R-10,Math.max(L0+10,X(p.x)))}" y="${H-6}" text-anchor="middle">${esc(p.l)}</text>`).join("")+
+   `<line id="cx" y1="${T}" y2="${H-B}" stroke="var(--dim)" stroke-dasharray="2 3" opacity="0"/>`;
+  s.onmousemove=ev=>{if(!tip)return;const r=s.getBoundingClientRect(),mx=ev.clientX-r.left;let best=main0[0];for(const p of main0)if(Math.abs(X(p.x)-mx)<Math.abs(X(best.x)-mx))best=p;
+   const cx=s.querySelector("#cx");cx.setAttribute("x1",X(best.x));cx.setAttribute("x2",X(best.x));cx.setAttribute("opacity",1);
+   tip.style.display="block";tip.textContent=opt.tip(best);const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw,Math.max(0,X(best.x)-tw/2))+"px";tip.style.top="0px"};
+  s.onmouseleave=()=>{if(tip)tip.style.display="none";const cx=s.querySelector("#cx");if(cx)cx.setAttribute("opacity",0)};};
+ const ro=new ResizeObserver(draw);ro.observe(s);ros.push(ro);draw();
+}
+function drawAll(){
+ while(ros.length)ros.pop().disconnect();
+ if(TW&&cur.sec&&cur.sec.startsWith("TW:")){const c=TW.companies.find(x=>x.code===cur.sec.slice(3));const box=document.querySelector("#twfig");
+  if(c&&box){const ks=Object.keys(c.series).sort(),s=box.querySelector("svg");const d=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const mx=Math.max(...ks.map(k=>c.series[k]));const bw=Math.min(64,(W-20)/ks.length*.6),gap=(W-20)/ks.length;
+   s.innerHTML=ks.map((k,i)=>{const h=(H-44)*c.series[k]/mx,x=10+gap*i+(gap-bw)/2;return`<rect x="${x}" y="${H-24-h}" width="${bw}" height="${h}" rx="2" fill="${k===TW.latest?"var(--acc)":"var(--dim)"}" opacity="${k===TW.latest?1:.45}"><title>${esc(ymLabel(k))}: NT$${bn(c.series[k])}bn</title></rect><text x="${x+bw/2}" y="${H-24-h-6}" text-anchor="middle">${bn(c.series[k])}</text><text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(ymLabel(k))}</text>`}).join("")};
+   const ro=new ResizeObserver(d);ro.observe(s);ros.push(ro);d()}}
+ const Y=L.y;const cp=[[0,3.875,"FF"],[2,Y["2year"]?Y["2year"].v:4.72,"2Y"],[10,Y["10year"]?Y["10year"].v:4.93,"10Y"],[30,Y["30year"]?Y["30year"].v:5.33,"30Y"]].map(([x,y,l])=>({x:Math.sqrt(x),y,l}));
+ chart("#curvefig",[{pts:cp,c:"var(--acc)",w:2.5}],{dots:1,fy:v=>v.toFixed(2)+"%",labels:p=>p,tip:p=>`${p.l}: ${p.y.toFixed(2)}%`});
+ if(cur.sec&&getS(cur.sec)){const r=getS(cur.sec).rows;const c=r.map(x=>x.c);const ma=n=>c.map((_,i)=>i>=n-1?c.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n:null);const m20=ma(20),m50=ma(50);
+  const mk=a=>a.map((y,i)=>({x:i,y,l:r[i].d}));
+  chart("#secfig",[{pts:mk(c),c:"var(--acc)",w:2},{pts:mk(m20),c:"var(--ink)",w:1.2,dash:1,o:.8},{pts:mk(m50),c:"var(--ink)",w:1.2,dash:1,o:.4}],
+   {fy:v=>f(v,v>1000?0:2),labels:(p,W)=>{const n=W<420?3:5;return Array.from({length:n},(_,i)=>p[Math.round(i*(p.length-1)/(n-1))]).map(q=>({x:q.x,l:new Date(q.l+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}))},
+    tip:p=>`${p.l}  ${f(p.y)}`})}
+}
+async function ask(){
+ const q=($("#q")||{}).value||"";const st=$("#askst"),out=$("#ans");if(!q.trim()){st.textContent="Type a question first.";return}
+ let sample=null;try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){}
+ if(!sample){st.textContent="Asking Claude isn't available in this view.";return}
+ st.textContent="Thinking…";out.textContent="";
+ const live={quotes:L.q,yields:L.y,movers:L.movers,headlines:L.news&&L.news.items.map(n=>n.h),history:Object.fromEntries(Object.entries(L.s).map(([k,v])=>[k,v.rows.slice(-30).map(r=>[r.d,r.c])]))};
+ const data=JSON.stringify({briefing_asof:D.asof,idx:D.idx,eq:D.eq,rates:D.rates,fx:D.fx,cmdty:D.cmdty,eco:D.eco,fed:D.fed,news:D.news,live_from_alpha_vantage:live,frontier_pipeline:FR&&Object.fromEntries(FR.sectors.map(s=>{const r=frRec(frMonth(),s.id);return[s.name,r&&{stage:r.stage,signal:r.signal,thesis:r.thesis,items:r.items.filter(i=>i.kind!=="person").map(i=>({t:i.title,date:i.date,changed:i.changed,why:i.why,caveat:i.caveat}))}]})),taiwan_monthly_revenue_ntd_thousand:TW&&{latest:TW.latest,groups:TW.groups,companies:TW.companies.map(c=>({code:c.code,name:c.en,group:c.group,us:c.us,series:c.series,ytd:c.ytd}))}});
+ try{const r=await sample(`You are the help desk of a US market terminal. Today is ${new Date().toDateString()}. Answer using ONLY the data below: a briefing of the ${D.asof} close plus any live Alpha Vantage data (quotes carry their trading day; "at" is a ms timestamp). Prefer live data when both exist and say which you used. If the data doesn't cover something, say so. Be concise and concrete${LANG==="zh"?" and answer in Traditional Chinese as used in Taiwan":""}, plain text, no markdown headers. No personal investment advice.\n\nDATA:\n${data}\n\nQUESTION: ${q}`,{modelTier:"quick",onText:({text})=>{out.textContent=text}});
+  out.textContent=r.text;st.textContent=""}
+ catch(e){st.textContent=e&&e.code==="rate_limited"?"Too many questions. Try again in a minute.":e&&e.code==="not_granted"?"Permission to ask Claude was not granted.":"Couldn't get an answer."}
+}
+/* ---------- language: English / 繁體中文 (UI translation layer) ---------- */
+let LANG=store.get("tape-lang","en");
+const ZH={
+"Overview":"總覽","Equities":"股票","Rates & Fed":"利率與聯準會","Commodities":"原物料","Calendar":"行事曆","News":"新聞","Ask":"提問","Help":"說明","Taiwan chain":"台灣供應鏈","Frontier":"前沿科技",
+"Press":"按","to type.":"開始輸入。","lists every function.":"可列出所有功能。",
+"US equity indices":"美股指數","Index funds":"指數基金","Watchlist":"自選清單","Top movers":"漲跌幅排行","Top movers, US market":"美股漲跌幅排行","Treasury curve":"美債殖利率曲線","Federal Reserve":"聯準會","Currencies":"外匯","Commodities & crypto":"原物料與加密貨幣","US economic calendar":"美國經濟行事曆","Market wrap":"市場回顧","Headlines":"頭條新聞","Ask about what's on screen":"詢問畫面上的資料","Functions":"功能列表","Sources and data notes":"資料來源與說明","Taiwan supply chain":"台灣供應鏈","Monthly revenue by company":"各公司月營收","Taiwan suppliers & peers":"台灣供應商與同業","Frontier pipeline":"前沿科技管線","Snapshot":"概況","Digest check":"摘要查核","Frontier exposure":"前沿科技曝險","Path over time":"歷史路徑","Listed exposure":"上市標的","My notes (this browser)":"我的筆記（僅存於此瀏覽器）","Gainers":"漲幅","Losers":"跌幅","Most active":"成交最活躍",
+"times ET":"美東時間","uses only the data loaded here":"僅使用此處已載入的資料","vs a year ago":"與去年同期比較","NT$ bn · click a row for detail":"新台幣十億元 · 點選查看詳情","where the Gemini digest was wrong or unconfirmed":"Gemini 摘要有誤或無法證實之處","target range":"目標區間","open any ticker with the command line":"在指令列輸入任一代號","Fri 27 Nov close · day · week · YTD":"11/27（五）收盤 · 日 · 週 · 年初至今","type then Enter · / focuses the command line · F1–F9 jump":"輸入後按 Enter · 按 / 聚焦指令列 · F1–F11 切換",
+"Index":"指數","Last":"最新","Chg":"漲跌","Day":"日漲跌","Week":"週漲跌","YTD":"年初至今","Ticker":"代號","As of":"時間","Company":"公司","Revenue":"營收","m/m":"月增","y/y":"年增","YTD y/y":"累計年增","Share (TWD)":"股價（新台幣）","US exposure":"美國關聯","Command":"指令","Does":"功能","Open":"開盤","High":"最高","Low":"最低","Prev close":"前收","Volume":"成交量","Trading day":"交易日","100-day high":"100 日高點","100-day low":"100 日低點","Off high":"距高點","20-day return":"20 日報酬","20-day avg":"20 日均線","50-day avg":"50 日均線","Month":"月份","vs prior month":"較上月","Year to date y/y":"累計年增","US-listed ADR":"美國 ADR",
+"Refresh":"更新","Refresh all":"全部更新","Refresh quotes":"更新報價","Refresh yields":"更新殖利率","Refresh quote":"更新報價","Load whole-market movers":"載入全市場漲跌幅","Load live headlines":"載入即時新聞","Add to watchlist":"加入自選","Remove from watchlist":"移出自選","Expand all":"全部展開","Collapse":"收合","Loading…":"載入中…","Thinking…":"思考中…","free":"免費","GO":"執行",
+"Fed funds target":"聯邦基金利率目標","2-year Treasury":"2 年期公債","10-year Treasury":"10 年期公債","30-year Treasury":"30 年期公債","10Y minus 2Y":"10 年減 2 年","held 28 Oct":"10/28 維持不變",
+"S&P 500":"標普 500","Dow Jones Industrial Avg":"道瓊工業指數","Nasdaq Composite":"那斯達克綜合指數","Russell 2000":"羅素 2000","Cboe Volatility Index":"恐慌指數","US Dollar Index":"美元指數","Euro / US dollar":"歐元／美元","Pound / US dollar":"英鎊／美元","WTI crude (Jan), settle":"WTI 原油（1 月）結算","Brent crude, settle":"布蘭特原油結算","Gold (futures)":"黃金（期貨）","Silver (Dec), settle":"白銀（12 月）結算","Copper":"銅","Bitcoin":"比特幣",
+"Last, change and day are live from Google Finance (up to 20 min delayed). Week and YTD are from the 27 Nov briefing; Russell 2000 isn't available there.":"最新價、漲跌與日漲跌來自 Google 財經即時資料（最多延遲 20 分鐘）。週與年初至今數據來自 11/27 簡報；Google 財經不提供羅素 2000。",
+"Index levels need a paid Alpha Vantage plan, so these are the last published closes. Connect Google Drive for live levels.":"指數需付費版 Alpha Vantage，此處為最近公布的收盤價。連接 Google 雲端硬碟即可取得即時指數。",
+"Live yields are the Treasury's daily constant-maturity series, which can lag a day.":"即時殖利率為美國財政部每日固定期限序列，可能延遲一天。",
+"Bitcoin is live from Google Finance; other rows are from the 27 Nov briefing.":"比特幣為 Google 財經即時資料；其他列來自 11/27 簡報。",
+"BLS and Fed dates are confirmed; “usual timing” rows follow the standard release pattern.":"勞工統計局與聯準會日期已確認；「usual timing」列依慣例發布時間。",
+"Times as published by Alpha Vantage (UTC).":"時間依 Alpha Vantage 發布（UTC）。","Large caps from Friday's wrap.":"週五收盤回顧中的大型股。","Includes small and illiquid names.":"包含小型與低流動性個股。",
+"No price history loaded yet.":"尚未載入歷史價格。","Loading 100-day history…":"正在載入 100 日歷史…",
+"Group growth = combined revenue of its companies.":"族群成長 = 成員公司合計營收。","AI server builders grew":"AI 伺服器組裝廠年增","from a year ago, against":"，蘋果供應鏈則為","for the Apple chain.":"。",
+"AI & cloud server builders":"AI 與雲端伺服器組裝","Apple supply chain":"蘋果供應鏈","Semiconductors":"半導體","AI hardware components":"AI 硬體零組件",
+"Upstream discovery":"上游發現","Translation & funding":"轉化與募資","Industrial inflection":"產業轉折","Market shakeout":"市場洗牌","Terminal incumbency":"終局寡占",
+"Labs & universities: papers, frontier theory":"實驗室與大學：論文與前沿理論","80–90% fail; top tier backed early by institutional VCs":"八到九成失敗；頂尖團隊早期獲機構創投支持","Scale & moat buildout; first-mover advantage locks in":"擴產與建立護城河；先行者優勢確立","Clones & wrappers culled; true moats decide":"模仿者與套殼產品被淘汰；真正的護城河決勝","Category kings & tech giants; long private horizon":"品類霸主與科技巨頭；長期維持私有",
+"Labs & universities":"實驗室與大學","Independent startups":"獨立新創","Corporate labs (brain drain)":"企業實驗室（人才流失）","Scale & moat buildout":"擴產與護城河建立","Demand for architecture":"架構需求","Resource bottlenecks":"資源瓶頸","Culled / risks":"淘汰／風險","Moat: supply chain":"護城河：供應鏈","Moat: enterprise pull":"護城河：企業需求","Category kings":"品類霸主","Existing tech giants":"既有科技巨頭","Liquidity path":"流動性路徑",
+"Capital barrier":"資本門檻","Venture capital inflows":"創投資金流入","Demand meets bottlenecks":"需求遇上瓶頸","Survivors consolidate":"倖存者整併","NOW":"現階段","Nothing logged":"尚無紀錄",
+"Development":"進展","Company / contract":"公司／合約","Person":"人物","Risk":"風險","Note":"備註","checked":"已查核","corrected vs digest":"已更正摘要","couldn't confirm":"無法證實","background":"背景",
+"Before":"先前","What changed":"改變了什麼","Detail":"細節","Why it matters":"為何重要","Caveat":"注意","Sources":"來源","Tickers":"代號",
+"advancing":"推進中","steady":"持平","stalling":"停滯",
+"Bio-computing":"生物運算","Programmable bio":"可編程生物學","Sentience & robotics":"感知與機器人","Modular reactors":"模組化反應爐","Quantum & neuromorphic":"量子與類腦晶片",
+"Programmable biology & generative medicine":"可編程生物學與生成式醫學","Artificial sentience & robotics":"人工感知與機器人","Commercial modular reactors":"商用模組化反應爐","Applied quantum computing & neuromorphic hardware":"應用量子運算與類腦硬體",
+"Click a stage to open it, then an entry for the explanation and sources.":"點選階段展開，再點選條目查看說明與來源。","Researched 2 Dec 2026 from primary sources and trade press. Stage placements are judgement calls. Not investment advice.":"2026/12/2 依原始資料與產業媒體整理。階段判定為主觀評估，非投資建議。",
+"Type":"輸入","to jump.":"即可切換。","for the full map.":"查看完整管線圖。","No US-listed pure plays. Cortical Labs, FinalSpark and Koniku are private.":"美國無純相關上市公司。Cortical Labs、FinalSpark、Koniku 皆未上市。",
+"Living neurons and bacteria can now do simple computing tasks, and one company sells a neuron computer. Nothing here beats silicon on speed or cost yet; the whole case rests on energy efficiency and on problems silicon handles badly.":"活體神經元與細菌已能執行簡單運算，並已有公司販售神經元電腦。目前速度與成本都還贏不了矽晶片；整體論點建立在能源效率，以及矽晶片不擅長的問題上。",
+"AI is now designing proteins from scratch and proposing drug hypotheses that hold up in the lab, and the FDA has opened a faster route for bespoke gene editing. The bottleneck has shifted to proof in patients.":"AI 已能從零設計蛋白質，並提出經實驗室驗證的藥物假說；FDA 也為客製化基因編輯開了更快的審查路徑。瓶頸已轉移到病患身上的臨床證據。",
+"In 2026 humanoids moved from demos onto production lines. The competition is now over the robot 'brain' (foundation models) and over the actuators and magnets that limit how many can be built.":"2026 年人形機器人從展示走上生產線。競爭焦點轉向機器人的「大腦」（基礎模型），以及限制產量的致動器與磁鐵。",
+"US regulators are issuing permits and utilities are signing large deployment deals. But the first project of the leading design is now late and over budget, so construction cost is the number to watch.":"美國監管機構正在核發許可，電力公司也簽下大型部署協議。但主流設計的首個專案已延誤且超支，建造成本成為關鍵指標。",
+"Error correction now works well enough that roadmaps to fault-tolerant machines around 2029 look credible, and the first quantum IPO has happened. Neuromorphic chips are shipping into edge devices but remain a niche.":"量子錯誤修正的進展已讓 2029 年前後的容錯量子電腦藍圖顯得可信，首檔量子 IPO 也已上市。類腦晶片已出貨至邊緣裝置，但仍屬利基市場。",
+"Summarise the market in 3 bullets":"用三點總結市場","What matters most in the coming calendar?":"接下來的行事曆中什麼最重要？","How did chips do vs the S&P 500?":"晶片股相對標普 500 表現如何？","Explain the 2s10s spread here":"解釋這裡的 2s10s 利差",
+"Live data off in this view · Fri 27 Nov briefing":"此檢視無即時資料 · 11/27（五）簡報","Alpha Vantage ready":"Alpha Vantage 已就緒","Alpha Vantage not connected":"Alpha Vantage 未連接","Reconnect Alpha Vantage":"請重新連接 Alpha Vantage","Alpha Vantage: checking":"Alpha Vantage：檢查中","Google Finance: connecting":"Google 財經：連線中","Google Finance: off":"Google 財經：未連線","Google Finance: refreshing…":"Google 財經：更新中…",
+"Unknown function. Type HELP.":"未知功能。請輸入 HELP。","Type a question first.":"請先輸入問題。","Asking Claude isn't available in this view.":"此檢視無法詢問 Claude。","Couldn't get an answer.":"無法取得回答。",
+"Global cargo flows":"全球貨運流向","Valuation":"估值","Growth & margins":"成長與利潤率","P/E TTM":"本益比（近四季）","Fwd P/E":"預估本益比","EPS est. 30d":"EPS 預估 30 日變化","EV/EBITDA":"EV/EBITDA","Revenue TTM $B":"近四季營收（十億美元）","Revenue y/y (qtr)":"營收年增（單季）","Gross margin":"毛利率","Op. margin":"營業利益率","EBITDA TTM $B":"近四季 EBITDA（十億美元）","Net cash $B":"淨現金（十億美元）","Latest filing":"最新財報","Comps":"同業比較","Comps · AI hardware chain":"同業比較 · AI 硬體供應鏈","Taiwan chain · valuation vs revenue momentum":"台灣供應鏈 · 估值與營收動能","Price":"價格","Mkt cap $B":"市值（十億美元）","P/E":"本益比","EPS":"每股盈餘","Off 52w high":"距 52 週高點","52-week range":"52 週區間","Beta":"Beta","Next earnings":"下次財報","Median":"中位數","Revenue y/y":"營收年增","Fast revenue growth on a low P/E can mean the market doubts it will last, or that it hasn't caught up yet. That gap is where to start digging.":"營收高成長但本益比偏低，可能代表市場懷疑成長能否持續，或股價尚未反映。這個落差就是研究的起點。","Expand":"放大","Shrink":"縮小","Full screen":"全螢幕","Hold Ctrl (⌘ on Mac) and scroll to zoom, or use + −":"按住 Ctrl（Mac 為 ⌘）並捲動即可縮放，或使用 + −","Lanes":"航線","Chokepoints":"咽喉要道","Taiwan exports":"台灣出口","Normal":"正常","Reduced":"減少","Severe":"嚴重","Container lane":"貨櫃航線","Disrupted":"受阻","This week":"本週","Clear":"清除","Ships/day":"每日船次","Containers/day":"每日貨櫃船","Tankers/day":"每日油輪","this week · a year ago":"本週 · 去年同期","ships/day vs a year ago":"每日船次年比","Passes through":"途經","Chokepoint":"咽喉要道","vs year ago":"年比","Status":"狀態","ships/day · 6-day avg":"每日船次 · 6 日平均","Container freight rates":"貨櫃運價","Route":"航線","$/40ft":"美元／40 呎櫃","w/w":"週變動","flat w/w":"週持平","flat":"持平","Taiwan trade":"台灣貿易","Exports":"出口","ICT products":"資通訊產品","To US":"對美出口","Export orders":"外銷訂單","Trade surplus":"貿易順差","Shipping stocks":"航運股","Cargo map":"貨運地圖",
+"Counts come from ship transponders (AIS). Ships that switch them off are missed: this is why Hormuz looks near zero.":"船次來自船舶自動識別系統（AIS）。關閉訊號的船舶不會被計入，因此荷莫茲海峽看起來接近零。",
+"Select anything on the map to see the detail here.":"點選地圖上的項目，即可在此查看細節。","Lanes are schematic routes, not ship tracks. Refreshed weekly.":"航線為示意路線，非實際航跡。每週更新。","Coastlines are simplified until the detailed outline loads. Lanes are schematic routes, not ship tracks. Refreshed weekly.":"詳細海岸線載入前先顯示簡化版本。航線為示意路線，非實際航跡。每週更新。",
+"All monthly records. Ministry of Finance and Ministry of Economic Affairs, preliminary. Type":"皆為單月新高。財政部與經濟部初步統計。輸入","for company revenue.":"查看公司營收。",
+"or open one ticker for 1–2 calls":"或開啟單一代號（1–2 次呼叫）","Live yields are the Treasury's daily constant-maturity series, which can lag a day. ":"即時殖利率可能延遲一天。"
+};
+const MON={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+const agoZh=s=>s.replace(/just now/g,"剛剛").replace(/(\d+) min ago/g,"$1 分鐘前").replace(/(\d+) h ago/g,"$1 小時前").replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\b/g,(m,a,d)=>MON[a]+"/"+d);
+const ZHRX=[
+ [/^Stage (\d) · (.+?)( · [+-]\d)?$/,(m,n,x,d)=>`第 ${n} 階段 · ${ZH[x]||x}${d||""}`],
+ [/^Stage (\d)$/,(m,n)=>`第 ${n} 階段`],
+ [/^\/ 5 · (.+)$/,(m,x)=>`/ 5 · ${ZH[x]||x}`],
+ [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/,(m,a,d)=>`${MON[a]}/${d}`],[/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/,(m,d,a)=>`${MON[a]}/${d}`],
+ [/^(.+) ▾$/,(m,x)=>`${ZH[x]||x} ▾`],[/^(\d{4} \S+) · (.+)$/,(m,a,b)=>`${a} · ${ZH[b]||b}`],
+ [/^Group growth = combined revenue of its companies\.\s+(?:Type)?\s*Filed by (\S+); US companies report weeks later\.$/,(m,d)=>`族群成長 = 成員公司合計營收。申報截至 ${d}；美國公司財報晚數週公布。`],
+ [/^(\d+) chokepoints severely disrupted, (\d+) reduced, (\d+) normal\.$/,(m,a,b,c)=>`${a} 個咽喉要道嚴重受阻、${b} 個減少、${c} 個正常。`],
+ [/^per 40ft · (.+)$/,(m,x)=>`每 40 呎櫃 · ${x}`],[/^per 40ft · composite$/,()=>"每 40 呎櫃 · 綜合指數"],[/^Drewry WCI · (.+)$/,(m,x)=>`Drewry 貨櫃指數 · ${x}`],[/^updated (.+)$/,(m,x)=>`更新於 ${x}`],
+ [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) · y\/y$/,(m,a,y)=>`${y} 年 ${MON[a]} 月 · 年增`],[/^([+-]?[\d.]+)% w\/w$/,(m,x)=>`週 ${x}%`],
+ [/^Ship counts: (.+), IMF PortWatch\. Click a lane, chokepoint or flow for detail\.$/,(m,x)=>`船次：${x}（IMF PortWatch）。點選航線、咽喉要道或流向查看細節。`],
+ [/^(\d+) entr(?:y|ies) ·$/,(m,n)=>`${n} 筆 ·`],[/^(Development|Company \/ contract|Person|Risk|Note) ·$/,(m,x)=>`${ZH[x]} ·`],
+ [/^Researched 2 Dec 2026 from primary sources and trade press\. Stage placements are judgement calls\. Not investment advice\. Type$/,()=>"2026/12/2 依原始資料與產業媒體整理。階段判定為主觀評估，非投資建議。輸入"],[/^… to jump\.$/,()=>"… 即可切換。"],
+ [/^(\d+) entr(?:y|ies)$/,(m,n)=>`${n} 筆`],[/^(\d+) flagged$/,(m,n)=>`${n} 項待確認`],
+ [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/,(m,a,y)=>`${y} 年 ${MON[a]} 月`],
+ [/^Frontier pipeline · (\w{3}) (\d{4})$/,(m,a,y)=>`前沿科技管線 · ${y} 年 ${MON[a]} 月`],
+ [/^Taiwan supply chain · (\w{3}) (\d{4}) revenue$/,(m,a,y)=>`台灣供應鏈 · ${y} 年 ${MON[a]} 月營收`],
+ [/^AV calls today (\d+)\/25 \(this browser\)$/,(m,n)=>`今日 AV 呼叫 ${n}/25（此瀏覽器）`],
+ [/^(\d+) AV calls?$/,(m,n)=>`${n} 次 AV 呼叫`],
+ [/^(.+) US Equity$/,(m,t)=>`${t} 美股`],[/^tracks (.+)$/,(m,x)=>`追蹤${ZH[x]||x}`],
+ [/^(GF|AV) · (.+)$/,(m,a,b)=>`${a} · ${agoZh(b)}`],
+ [/^Google Finance · (.+)$/,(m,b)=>`Google 財經 · ${agoZh(b)}`],
+ [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}) (\w{3}) briefing$/,(m,w,d,a)=>`${MON[a]}/${d}（${"日一二三四五六"["SunMonTueWedThuFriSat".indexOf(w)/3]}）簡報`],
+ [/^Live data off in this view · (\w{3}) (\d{1,2}) (\w{3}) briefing$/,(m,w,d,a)=>`此檢視無即時資料 · ${MON[a]}/${d} 簡報`],
+ [/^(\w{3}) (\d{1,2}) (\w{3}) close · day · week · YTD$/,(m,w,d,a)=>`${MON[a]}/${d} 收盤 · 日 · 週 · 年初至今`],
+ [/^Last, change and day are live from Google Finance \(up to 20 min delayed\)\. Week and YTD are from the (\d{1,2}) (\w{3}) briefing; Russell 2000 isn't available there\.$/,(m,d,a)=>`最新價、漲跌與日漲跌來自 Google 財經即時資料（最多延遲 20 分鐘）。週與年初至今數據來自 ${MON[a]}/${d} 簡報；Google 財經不提供羅素 2000。`],
+ [/^Bitcoin is live from Google Finance; other rows are from the (\d{1,2}) (\w{3}) briefing\.$/,(m,d,a)=>`比特幣為 Google 財經即時資料；其他列來自 ${MON[a]}/${d} 簡報。`],
+ [/^(\d+) saved daily closes \(free history, grows each trading day\)$/,(m,n)=>`${n} 筆已存每日收盤價（免費歷史資料，每個交易日增加）`],
+ [/^P\/E is price over trailing 12-month EPS\. (.+) Click a column to sort, a row to open the ticker\.$/,()=>"本益比為股價除以近 12 個月每股盈餘。Google 財經數據可能未即時反映分割、重編或最新財報，引用前請核對財報。點選欄位排序，點選列開啟個股。"],
+ [/^(\w{3}) (\d{4}) revenue · TWD$/,(m,a,y)=>`${y} 年 ${MON[a]} 月營收 · 新台幣`],
+ [/^Fundamentals loaded for (\d+) of (\d+) companies; a weekday task adds about three a day\.$/,(m,a,b)=>`已載入 ${a}／${b} 家公司的基本面；平日排程每天約新增三家。`],
+ [/^live · (.+)$/,(m,b)=>`即時 · ${agoZh(b)}`],[/^Fri 27 Nov briefing$/,()=>"11/27（五）簡報"],
+ [/^(\d+) cos$/,(m,n)=>`${n} 家`],[/^(.+) m\/m$/,(m,x)=>`月增 ${x}`],
+ [/^(\d+) months on file so far; the history grows each month as new filings arrive\.$/,(m,n)=>`目前有 ${n} 個月資料，每月隨新申報增加。`],
+ [/^Their monthly sales come out weeks before (.+) reports a quarter\.$/,(m,t)=>`其月營收比 ${t} 季報早數週公布。`]
+];
+const trText=k=>{if(ZH[k])return ZH[k];for(const[r,f]of ZHRX)if(r.test(k))return k.replace(r,f);return null};
+function trNode(n){if(LANG!=="zh")return;const p=n.parentNode;if(!p||p.closest&&p.closest("[data-notr],script,style,textarea,kbd,.mono.t"))return;
+ const s=n.nodeValue,k=s.trim();if(!k||/^[\d\s.,:%+\-–—$\/·()]+$/.test(k))return;const v=trText(k);if(v==null)return;const out=s.replace(k,v);if(out!==s){if(n.__en==null)n.__en=s;n.nodeValue=out}}
+function trTree(root){if(LANG!=="zh"||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n);
+ root.querySelectorAll&&root.querySelectorAll("[placeholder]").forEach(e=>{const v=e.getAttribute("placeholder"),t=v&&ZH[v];if(t){e.__enph=v;e.setAttribute("placeholder",t)}})}
+const trObs=new MutationObserver(ms=>{if(LANG!=="zh")return;for(const m of ms){if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(a=>a.nodeType===3?trNode(a):trTree(a))}});
+trObs.observe(document.body,{subtree:true,childList:true,characterData:true});
+ZH["Type a function or ticker — TOP, NVDA, RATES, ECO, ASK…"]="輸入功能或代號 — TOP、NVDA、RATES、ECO、ASK…";
+ZH["e.g. Why did yields rise while stocks rallied?"]="例如：為何股市上漲時殖利率也上升？";
+function setLang(l){LANG=l;store.set("tape-lang",l);document.documentElement.lang=l==="zh"?"zh-Hant-TW":"en";
+ const b=$("#langbtn");if(b){b.textContent=l==="zh"?"EN":"繁中";b.setAttribute("aria-label",l==="zh"?"Switch to English":"切換為繁體中文")}
+ if(l==="en"){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.__en!=null){n.nodeValue=n.__en;n.__en=null}
+  document.querySelectorAll("[placeholder]").forEach(e=>{if(e.__enph){e.setAttribute("placeholder",e.__enph);e.__enph=null}})}
+ else trTree(document.body);
+ rerender()}
+const addTwNames=()=>{if(TW)TW.companies.forEach(c=>{ZH[c.en]=c.zh})};
+
+$("#nav").innerHTML=FN.map(([c,k,l])=>`<a href="#${c.toLowerCase()}" data-c="${c}"><kbd>${k}</kbd>${c} <span class="sub" style="display:inline">${l}</span></a>`).join("");
+$("#cmdform").addEventListener("submit",e=>{e.preventDefault();run(cmd.value);cmd.value=""});
+document.addEventListener("keydown",e=>{
+ if(e.key==="/"&&document.activeElement!==cmd&&document.activeElement.tagName!=="TEXTAREA"){e.preventDefault();cmd.focus()}
+ const m=/^F(1[012]|[1-9])$/.exec(e.key);if(m){e.preventDefault();go(FN[+m[1]-1][0].toLowerCase())}
+ if(e.key==="Escape")cmd.blur();
+});
+window.addEventListener("hashchange",route);
+showBudget();route();
+$("#langbtn").onclick=()=>setLang(LANG==="zh"?"en":"zh");if(LANG==="zh")setLang("zh");
+gStatus();loadG();setInterval(()=>{if(!document.hidden)loadG()},12e4);setInterval(gStatus,3e4);
+getMcp().then(async m=>{const el=$("#livest");
+ if(!m){el.textContent="Live data off in this view · "+bLabel();return}
+ try{const r=await m.listTools(AV);const sv=r.servers.find(x=>x.server===AV);
+  if(!sv||!sv.tools.length){el.textContent="Alpha Vantage not connected";return}
+  if(sv.authStatus==="needs_reauth"){el.textContent="Reconnect Alpha Vantage";return}
+  el.className="live";el.textContent="Alpha Vantage ready"}catch(e){el.textContent="Alpha Vantage: "+(e&&e.code||"unavailable")}});
+}
+</script>
+</body>
+</html>

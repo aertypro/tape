@@ -1,0 +1,20 @@
+{
+  "_comment": "Edit tickers here. Alpha Vantage's free key allows 25 calls a day; the budget below spends at most 24.",
+  "av_budget": {
+    "daily_prices": 10,
+    "rotating_prices": 10,
+    "estimates": 3,
+    "movers": 1
+  },
+  "daily_tickers": ["SPY", "QQQ", "DIA", "IWM", "NVDA", "AAPL", "MSFT", "TSM", "AMD", "AVGO"],
+  "rotating_tickers": [
+    "AMZN", "META", "TSLA", "GOOGL", "ORCL", "MU", "MRVL", "JPM", "INTC", "IBM",
+    "QCOM", "ASML", "DELL", "SMCI", "HPE", "ANET",
+    "RXRX", "SDGR", "DNA", "BEAM", "SYM", "GEV", "SMR", "OKLO", "CCJ",
+    "IONQ", "QNT", "RGTI", "QBTS", "QTUM",
+    "ZIM", "MATX", "FDX", "UPS", "BDRY"
+  ],
+  "taiwan_codes": ["2330", "2317", "2382", "3231", "6669", "2356", "2376", "2357", "4938", "3008", "2454", "2303", "3711", "2308", "3017", "2368", "3037", "2345", "2603", "2609", "2615"],
+  "fred_indices": {".SPX": "SP500", ".DJI": "DJIA", ".IXIC": "NASDAQCOM", ".VIX": "VIXCLS"},
+  "history_max_points": 400
+}

@@ -1,0 +1,408 @@
+{
+ "asof": "2026-11-27",
+ "idx": [
+  {
+   "t": "SPX",
+   "n": "S&P 500",
+   "px": 7297.49,
+   "ch": 114.71,
+   "pc": 1.6,
+   "wk": 5.6,
+   "ytd": 6.6
+  },
+  {
+   "t": "INDU",
+   "n": "Dow Jones Industrial Avg",
+   "px": 50774.94,
+   "ch": 591.99,
+   "pc": 1.18,
+   "wk": 5.5,
+   "ytd": 5.6
+  },
+  {
+   "t": "CCMP",
+   "n": "Nasdaq Composite",
+   "px": 24129.5,
+   "ch": 543.7,
+   "pc": 2.31,
+   "wk": 6.7,
+   "ytd": 3.8
+  },
+  {
+   "t": "RTY",
+   "n": "Russell 2000",
+   "px": 2750.3,
+   "ch": 46.24,
+   "pc": 1.71,
+   "wk": 6.5,
+   "ytd": 10.8
+  },
+  {
+   "t": "VIX",
+   "n": "Cboe Volatility Index",
+   "px": 24.57,
+   "ch": null,
+   "pc": null,
+   "wk": null,
+   "ytd": null
+  }
+ ],
+ "spxWeekly": [
+  [
+   "6 Nov",
+   7376.86
+  ],
+  [
+   "13 Nov",
+   7561.67
+  ],
+  [
+   "20 Nov",
+   6910.39
+  ],
+  [
+   "27 Nov",
+   7297.49
+  ]
+ ],
+ "eq": [
+  {
+   "t": "NVDA",
+   "n": "Nvidia",
+   "px": 150.49,
+   "pc": 0.8,
+   "note": "Down about 26% in November (from $204.64 on 30 Oct). Jensen Huang resigned as CEO and was reinstated by the board 11 days later; the stock rallied Monday on the news, then gave much of it back."
+  },
+  {
+   "t": "AAPL",
+   "n": "Apple",
+   "px": 358.54,
+   "pc": 0.83
+  },
+  {
+   "t": "AMZN",
+   "n": "Amazon",
+   "px": 254.12,
+   "pc": 3.96,
+   "note": "Led Dow advancers on Friday."
+  },
+  {
+   "t": "META",
+   "n": "Meta Platforms",
+   "px": 628.96,
+   "pc": 3.13
+  },
+  {
+   "t": "TSLA",
+   "n": "Tesla",
+   "px": 400,
+   "pc": 5.22,
+   "note": "Rose after a German antitrust filing showed it plans to buy assets of machine maker EMAG, which makes equipment for humanoid-robot parts."
+  },
+  {
+   "t": "MSFT",
+   "n": "Microsoft",
+   "px": null,
+   "pc": 0.6
+  },
+  {
+   "t": "GOOGL",
+   "n": "Alphabet",
+   "px": null,
+   "pc": 0.68
+  },
+  {
+   "t": "AVGO",
+   "n": "Broadcom",
+   "px": null,
+   "pc": 3.82
+  },
+  {
+   "t": "ORCL",
+   "n": "Oracle",
+   "px": null,
+   "pc": 3.13
+  },
+  {
+   "t": "MU",
+   "n": "Micron Technology",
+   "px": null,
+   "pc": 7.6
+  },
+  {
+   "t": "MRVL",
+   "n": "Marvell Technology",
+   "px": null,
+   "pc": 7.34
+  },
+  {
+   "t": "JPM",
+   "n": "JPMorgan Chase",
+   "px": 322.96,
+   "pc": 1.96
+  },
+  {
+   "t": "SPY",
+   "n": "SPDR S&P 500 ETF",
+   "px": 728.32,
+   "pc": 1.62
+  },
+  {
+   "t": "QQQ",
+   "n": "Invesco QQQ (Nasdaq-100)",
+   "px": 650.99,
+   "pc": 2.69,
+   "wk": 6.99,
+   "tech": {
+    "20-day avg": 663.51,
+    "50-day avg": 705.73,
+    "200-day avg": 683.69,
+    "RSI (14)": 44
+   },
+   "note": "Closed below its 20-, 50- and 200-day averages."
+  }
+ ],
+ "rates": [
+  {
+   "t": "FF",
+   "n": "Fed funds target",
+   "v": "3.75–4.00",
+   "x": 0,
+   "y": 3.875,
+   "ch": "held 28 Oct"
+  },
+  {
+   "t": "2Y",
+   "n": "2-year Treasury",
+   "v": "4.72",
+   "x": 2,
+   "y": 4.72,
+   "ch": "+7 bp wk"
+  },
+  {
+   "t": "10Y",
+   "n": "10-year Treasury",
+   "v": "4.93",
+   "x": 10,
+   "y": 4.93,
+   "ch": "+8 bp day"
+  },
+  {
+   "t": "30Y",
+   "n": "30-year Treasury",
+   "v": "5.33",
+   "x": 30,
+   "y": 5.33,
+   "ch": "flat wk"
+  }
+ ],
+ "fx": [
+  {
+   "t": "DXY",
+   "n": "US Dollar Index",
+   "px": 104.01,
+   "pc": 0.33,
+   "note": "Off Monday's 19-month high near 104.5"
+  },
+  {
+   "t": "EURUSD",
+   "n": "Euro / US dollar",
+   "px": 1.0939,
+   "pc": null
+  },
+  {
+   "t": "GBPUSD",
+   "n": "Pound / US dollar",
+   "px": 1.3096,
+   "pc": null
+  }
+ ],
+ "cmdty": [
+  {
+   "t": "CL",
+   "n": "WTI crude (Jan), settle",
+   "px": 83.08,
+   "pc": -0.72,
+   "u": "$/bbl"
+  },
+  {
+   "t": "CO",
+   "n": "Brent crude, settle",
+   "px": 95.44,
+   "pc": null,
+   "u": "$/bbl"
+  },
+  {
+   "t": "GC",
+   "n": "Gold (futures)",
+   "px": 3675,
+   "pc": 2.9,
+   "u": "$/oz"
+  },
+  {
+   "t": "SI",
+   "n": "Silver (Dec), settle",
+   "px": null,
+   "pc": 7.76,
+   "u": "$/oz"
+  },
+  {
+   "t": "HG",
+   "n": "Copper",
+   "px": 5.6,
+   "pc": 5.03,
+   "u": "$/lb"
+  },
+  {
+   "t": "XBT",
+   "n": "Bitcoin",
+   "px": 59845,
+   "pc": -1.1,
+   "u": "$"
+  }
+ ],
+ "eco": [
+  {
+   "d": "Tue 1 Dec",
+   "tm": "10:00",
+   "e": "ISM Manufacturing PMI (Nov)",
+   "s": "usual timing"
+  },
+  {
+   "d": "Wed 2 Dec",
+   "tm": "8:15",
+   "e": "ADP private payrolls (Nov)",
+   "s": "usual timing"
+  },
+  {
+   "d": "Thu 3 Dec",
+   "tm": "8:30",
+   "e": "Initial jobless claims",
+   "s": "usual timing"
+  },
+  {
+   "d": "Thu 3 Dec",
+   "tm": "10:00",
+   "e": "ISM Services PMI (Nov)",
+   "s": "usual timing"
+  },
+  {
+   "d": "Fri 4 Dec",
+   "tm": "8:30",
+   "e": "Employment Situation (Nov payrolls)",
+   "s": "BLS",
+   "hot": 1
+  },
+  {
+   "d": "Tue 8 Dec",
+   "tm": "8:30",
+   "e": "Productivity & Costs, Q3 revised",
+   "s": "BLS"
+  },
+  {
+   "d": "8–9 Dec",
+   "tm": "",
+   "e": "FOMC meeting — decision Wed 9 Dec",
+   "s": "Fed",
+   "hot": 1
+  },
+  {
+   "d": "Thu 10 Dec",
+   "tm": "8:30",
+   "e": "Consumer Price Index (Nov)",
+   "s": "BLS",
+   "hot": 1
+  },
+  {
+   "d": "Tue 15 Dec",
+   "tm": "8:30",
+   "e": "Producer Price Index (Nov)",
+   "s": "BLS"
+  }
+ ],
+ "fed": {
+  "range": "3.75%–4.00%",
+  "lines": [
+   "Raised 25 bp in September 2026 (12–0), the first hike since 2023.",
+   "Held on 28 Oct by 10–2; Cook and Hammack dissented in favour of another hike.",
+   "September dot plot put year-end projections between 4.1% and 4.4%, implying one more hike.",
+   "Officials entered the pre-meeting blackout on 28 Nov; the next decision is 9 Dec."
+  ]
+ },
+ "news": [
+  {
+   "tg": "EQ",
+   "h": "Wall Street logs its best week in more than a year: S&P 500 +5.6%, its biggest weekly gain since April 2025; the Dow's best week since 2022."
+  },
+  {
+   "tg": "AI",
+   "h": "Chip and AI names led Friday's rebound — Micron +7.6%, Marvell +7.3%, Broadcom +3.8% — after a week of swings around Jensen Huang's return as Nvidia CEO."
+  },
+  {
+   "tg": "EQ",
+   "h": "All 11 S&P 500 sectors rose in the shortened post-Thanksgiving session."
+  },
+  {
+   "tg": "RATES",
+   "h": "Treasuries sold off as risk appetite returned; yields rose 6–9 bp across the curve ahead of next Friday's November payrolls."
+  },
+  {
+   "tg": "FX",
+   "h": "Dollar index eased from Monday's 19-month high but is still up four straight weeks."
+  },
+  {
+   "tg": "CMDTY",
+   "h": "Brent holds in the mid-$90s on attacks on Middle East energy infrastructure and tankers; WTI settled lower."
+  },
+  {
+   "tg": "CMDTY",
+   "h": "Gold rebounded roughly 3% from Wednesday's low after a hot PCE print; silver jumped nearly 8%."
+  },
+  {
+   "tg": "TSLA",
+   "h": "Tesla +5% after a German filing showed a planned purchase of EMAG assets tied to humanoid-robot parts."
+  }
+ ],
+ "src": [
+  [
+   "AP / Yahoo Finance — How major US stock indexes fared 11/27/2026",
+   "https://finance.yahoo.com/news/major-us-stock-indexes-fared-184551517.html"
+  ],
+  [
+   "Yahoo Finance — The Weekly Spread (Treasuries, dollar)",
+   "https://finance.yahoo.com/markets/currencies/articles/weekly-spread-shaped-us-treasury-235226152.html"
+  ],
+  [
+   "Kitco — gold, silver, crude settles 27 Nov",
+   "https://www.kitco.com/news/article/2026-11-27/gold-climbs-above-3650-silver-surges-wall-street-rebounds-sharply-kitco-pm"
+  ],
+  [
+   "The Close: Friday 27 Nov 2026 (QQQ, VIX, gold, bitcoin)",
+   "https://theweekendspread.substack.com/p/the-close-friday-november-27-2026"
+  ],
+  [
+   "Market Alleys / Finnhub — single-stock closes",
+   "https://www.marketalleys.com/post/cnbc-issues-look-ahead-market-update-for-nov-27-2026-2026-11-28"
+  ],
+  [
+   "Closing Look — 27 Nov 2026 (AI names, Tesla)",
+   "https://cappnotes.substack.com/p/closing-look-friday-november-27-2026"
+  ],
+  [
+   "Motley Fool — Nvidia's November",
+   "https://www.fool.com/investing/2026/11/28/nvidia-is-headed-for-its-worst-month-since-april-2022-history-says-what-the-stock-usually-did-next/"
+  ],
+  [
+   "Advisor Perspectives — Fed decision 28 Oct 2026",
+   "https://www.advisorperspectives.com/dshort/updates/federal-funds-rate"
+  ],
+  [
+   "BLS — December 2026 release schedule",
+   "https://www.bls.gov/schedule/2026/12_sched_list.htm"
+  ],
+  [
+   "Saxo — Market Quick Take 27 Nov 2026",
+   "https://www.home.saxo/en-mena/content/articles/macro/market-quick-take---brent-tops-usd-97-and-asian-stocks-extend-rebound---27-november-2026-27112026"
+  ]
+ ]
+}

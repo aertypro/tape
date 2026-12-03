@@ -1,0 +1,1017 @@
+{
+ "asof": "2026-12-02",
+ "note": "Researched 2 Dec 2026 from primary sources and trade press. Stage placements are judgement calls. Not investment advice.",
+ "sectors": [
+  {
+   "id": "bio-computing",
+   "short": "Bio-computing",
+   "name": "Bio-computing",
+   "alias": [
+    "BIO",
+    "BIOCOMP"
+   ],
+   "tickers": [],
+   "noTickers": "No US-listed pure plays. Cortical Labs, FinalSpark and Koniku are private."
+  },
+  {
+   "id": "programmable-biology",
+   "short": "Programmable bio",
+   "name": "Programmable biology & generative medicine",
+   "alias": [
+    "PROG",
+    "GENMED",
+    "BIOTECH",
+    "PB"
+   ],
+   "tickers": [
+    [
+     "RXRX",
+     "Recursion — AI drug discovery, clinical pipeline"
+    ],
+    [
+     "SDGR",
+     "Schrödinger — physics + ML drug design"
+    ],
+    [
+     "DNA",
+     "Ginkgo Bioworks — cell programming"
+    ],
+    [
+     "BEAM",
+     "Beam Therapeutics — base editing"
+    ],
+    [
+     "GOOGL",
+     "Alphabet — DeepMind, Isomorphic Labs"
+    ]
+   ]
+  },
+  {
+   "id": "sentience-robotics",
+   "short": "Sentience & robotics",
+   "name": "Artificial sentience & robotics",
+   "alias": [
+    "ROBO",
+    "ROBOTICS",
+    "AI",
+    "HUMANOID"
+   ],
+   "tickers": [
+    [
+     "TSLA",
+     "Tesla — Optimus"
+    ],
+    [
+     "GOOGL",
+     "Alphabet — Gemini Robotics"
+    ],
+    [
+     "NVDA",
+     "Nvidia — robot simulation and compute"
+    ],
+    [
+     "SYM",
+     "Symbotic — warehouse robotics"
+    ]
+   ]
+  },
+  {
+   "id": "modular-reactors",
+   "short": "Modular reactors",
+   "name": "Commercial modular reactors",
+   "alias": [
+    "SMR",
+    "NUC",
+    "NUCLEAR",
+    "REACTOR"
+   ],
+   "tickers": [
+    [
+     "GEV",
+     "GE Vernova — BWRX-300 vendor"
+    ],
+    [
+     "SMR",
+     "NuScale — NRC-approved SMR module"
+    ],
+    [
+     "OKLO",
+     "Oklo — Aurora fast reactor"
+    ],
+    [
+     "CCJ",
+     "Cameco — fuel supply"
+    ]
+   ]
+  },
+  {
+   "id": "quantum-neuromorphic",
+   "short": "Quantum & neuromorphic",
+   "name": "Applied quantum computing & neuromorphic hardware",
+   "alias": [
+    "QUANT",
+    "QC",
+    "QUANTUM",
+    "NEURO"
+   ],
+   "tickers": [
+    [
+     "IONQ",
+     "IonQ — trapped ions, networking"
+    ],
+    [
+     "QNT",
+     "Quantinuum — trapped ions (IPO Jun 2026)"
+    ],
+    [
+     "RGTI",
+     "Rigetti — superconducting"
+    ],
+    [
+     "QBTS",
+     "D-Wave — annealing"
+    ],
+    [
+     "QTUM",
+     "Defiance Quantum ETF"
+    ],
+    [
+     "INTC",
+     "Intel — Loihi neuromorphic"
+    ],
+    [
+     "IBM",
+     "IBM — quantum + NorthPole"
+    ]
+   ]
+  }
+ ],
+ "months": {
+  "2026-12": {
+   "bio-computing": {
+    "stage": 2,
+    "signal": "advancing",
+    "thesis": "Living neurons and bacteria can now do simple computing tasks, and one company sells a neuron computer. Nothing here beats silicon on speed or cost yet; the whole case rests on energy efficiency and on problems silicon handles badly.",
+    "items": [
+     {
+      "id": "bc1",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2026-04-23",
+      "title": "Princeton 3D-MIND: neurons grown inside a 3D electrode mesh",
+      "before": "Earlier neuron computers used flat cell layers on electrode plates, or 3D clumps of cells (organoids) that could only be probed from the outside. Most cells in a 3D clump were out of reach.",
+      "changed": "The team built a flexible mesh of fine metal wires and electrodes held together by a very thin epoxy, then let about 70,000 neurons grow through it. The electrodes now sit inside the living 3D network, so it can be stimulated and recorded from within, and it was trained to recognise electrical input patterns.",
+      "why": "Being able to reach and train a 3D network from the inside is a precondition for scaling neuron computing beyond flat dishes. It's still a pattern-recognition demo, years from a product.",
+      "caveat": "The digest presented this as Dec 2026 news. The paper came out in Nature Electronics on 23 Apr 2026.",
+      "links": [
+       [
+        "Princeton Engineering — announcement",
+        "https://engineering.princeton.edu/?p=21040"
+       ],
+       [
+        "EurekAlert — Nature Electronics release",
+        "https://www.eurekalert.org/news-releases/1125502"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "bc2",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2026-11-04",
+      "title": "McGill: bacteria that multiply to add processors",
+      "before": "In 'network-based' biocomputing, a maze of microchannels encodes a maths problem and moving agents explore the paths. Previously a fixed number of agents went in, which capped how many paths could be searched at once.",
+      "changed": "Dan Nicolau's group used E. coli and the very fast-dividing Vibrio natriegens. The bacteria divide while exploring, so the number of 'processors' grows as the search goes on. They tested it on the Subset Sum problem, with networks that encode up to 100 numbers.",
+      "why": "This is a way to get parallelism that grows on its own, which matters for problems whose search space explodes for normal chips. It's a proof of concept: wrong turns at channel junctions and overcrowding are open problems.",
+      "caveat": "The digest said the colonies ran 'with lower baseline energy than silicon'. The coverage doesn't claim that. Published in Microsystems & Nanoengineering.",
+      "links": [
+       [
+        "ThePrint — study coverage",
+        "https://theprint.in/feature/biocomputer-bacteria-complex-math-problems/3090724/"
+       ],
+       [
+        "Physics World — earlier engineered-bacteria computing (2024)",
+        "https://physicsworld.com/a/genetically-engineered-bacteria-solve-computational-problems"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "bc3",
+      "slot": "s2a",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-10",
+      "title": "Cortical Labs CL1: a neuron computer you can buy",
+      "before": "Biological computing used to be a custom lab setup that only specialist groups could run.",
+      "changed": "The CL1 puts human neurons, grown from stem cells, on a silicon electrode chip with built-in life support, and you program it in Python. It went on sale in March 2025, and Cortical Cloud now gives remote access. In 2026 the company showed a CL1 playing Doom and, from October, steering a four-legged robot toward a target. Gobi Partners invested in March 2026 for a manufacturing hub in Malaysia.",
+      "why": "A shipping product with paying users is what moves this field from lab work to Stage 2. A preprint with Honda Research Institute is due at NeurIPS (6–12 Dec).",
+      "caveat": "Reported neuron counts per CL1 range from about 200k to 800k, and the demos are narrow. Treat performance claims cautiously.",
+      "links": [
+       [
+        "IEEE Spectrum — biological computer for sale",
+        "https://spectrum.ieee.org/biological-computer-for-sale"
+       ],
+       [
+        "Gobi Partners — investment release",
+        "https://www.gobi.vc/news/gobi-partners-backs-cortical-labs-to-advance-thenext-frontier-of-biological-intelligence"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "bc4",
+      "slot": "s3c",
+      "kind": "risk",
+      "verify": "verified",
+      "date": "",
+      "title": "Bottleneck: keeping the cells alive",
+      "before": "",
+      "changed": "CL1 cultures stay viable for up to about six months and need an on-board system for temperature, nutrients and waste.",
+      "why": "Hardware that dies and has to be regrown is a different maintenance model from silicon. Lifetime and reproducibility will decide whether this ever leaves research labs.",
+      "caveat": "",
+      "links": [
+       [
+        "Hi-Tech — CL1 hardware details",
+        "https://hi-tech.ua/en/cortical-labs-first-biological-pc-has-human-neurons-and-silicon-chip/"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "bc5",
+      "slot": "s1",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Tian-Ming Fu, Kumar Mritunjay, James Sturm — Princeton (3D-MIND)",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "bc6",
+      "slot": "s2a",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Hon Weng Chong (CEO), Brett Kagan (CSO) — Cortical Labs",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "bc7",
+      "slot": "s2a",
+      "kind": "person",
+      "verify": "context",
+      "title": "Oshiorenoya Agabi — Koniku",
+      "changed": "Listed in the digest's pioneer tracker. I found no recent news to verify.",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "bc8",
+      "slot": "s4a",
+      "kind": "risk",
+      "verify": "verified",
+      "title": "No listed pure plays; demos aren't benchmarks",
+      "changed": "There's no public stock to track directly. Investable exposure only comes through private rounds, and claimed figures for neuron counts and power vary between sources.",
+      "links": [],
+      "tickers": []
+     }
+    ]
+   },
+   "programmable-biology": {
+    "stage": 2,
+    "signal": "advancing",
+    "thesis": "AI is now designing proteins from scratch and proposing drug hypotheses that hold up in the lab, and the FDA has opened a faster route for bespoke gene editing. The bottleneck has shifted to proof in patients.",
+    "items": [
+     {
+      "id": "pb1",
+      "slot": "s2b",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2025-10-15",
+      "title": "'CellGemma' is really C2S-Scale 27B (Google DeepMind + Yale)",
+      "before": "Single-cell AI models mostly labelled cell types. They didn't produce new, testable biology.",
+      "changed": "Cell2Sentence turns each cell's gene-expression profile into a text-like sequence, so a Gemma language model (27B parameters, trained on 57M+ cells) can read it. In a virtual screen of more than 4,000 drugs, it predicted that silmitasertib, a CK2 inhibitor, would make tumour cells display more antigens, but only when low-dose interferon was also present. Lab tests on cell lines the model had never seen confirmed the combined effect.",
+      "why": "The model came up with a non-obvious hypothesis that held up in the lab: a possible way to make 'cold' tumours visible to the immune system. The evidence so far is from cell lines, not patients.",
+      "caveat": "I couldn't find 'CellGemma', 'Gemma 4 E4B, 8B', '564M cell states' or the CAR-T result in any source. The real model is C2S-Scale 27B, released 15 Oct 2025.",
+      "links": [
+       [
+        "Google — C2S-Scale announcement",
+        "https://blog.google/technology/ai/google-gemma-ai-cancer-therapy-discovery/"
+       ],
+       [
+        "Hugging Face — model card",
+        "https://huggingface.co/vandijklab/C2S-Scale-Gemma-2-27B"
+       ]
+      ],
+      "tickers": [
+       "GOOGL"
+      ]
+     },
+     {
+      "id": "pb2",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026-10-14",
+      "title": "Baker lab: enzymes designed from scratch that cut proteins",
+      "before": "The peptide bonds that hold proteins together are extremely stable, and enzymes designed from scratch had mostly been limited to easier chemistry.",
+      "changed": "Two Nature papers report proteases (metallo- and cysteine types) designed entirely by computer, with a new deep-learning method among the tools. They cut the protein backbone at chosen sites.",
+      "why": "These are programmable 'scissors' for proteins, with uses in therapeutics (destroying disease proteins), in biotech and in cleanup. This kind of design capability is what moves the field toward Stage 3.",
+      "caveat": "",
+      "links": [
+       [
+        "Unite.AI — summary of both Nature papers",
+        "https://unite.ai/baker-lab-designs-ai-proteases-that-cleave-disease-linked-proteins"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "pb3",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026-05-21",
+      "title": "Baker lab: AI-designed miniproteins that switch GPCRs on or off",
+      "before": "GPCRs are cell-surface receptors and a major class of drug targets. Antibodies can bind them but often can't activate or block their signalling.",
+      "changed": "Computationally designed miniproteins were made to activate or block several different GPCRs, using the receptors' own shape changes.",
+      "why": "This is a general recipe, not a one-off: it suggests a repeatable way to make drugs for a whole target family. A spin-out, Skape Bio, was part of the work.",
+      "caveat": "",
+      "links": [
+       [
+        "UW Medicine — release",
+        "https://newsroom.uw.edu/news-releases/ai-helps-create-miniprotein-switches-for-drug-targets"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "pb4",
+      "slot": "s3a",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026-02-23",
+      "title": "FDA 'plausible mechanism' pathway for bespoke gene editing",
+      "before": "Baby KJ's custom base-editing treatment in 2025 showed a one-patient therapy could be built in months, but each new patient would have needed a separate full approval. That's economically impossible for ultra-rare diseases.",
+      "changed": "Under draft FDA guidance, a delivery platform (lipid nanoparticle plus gene editor) can be validated once. The guide RNA is then customised for each patient under a shared trial, with safety data collected after approval.",
+      "why": "Gene editing could become a repeatable platform business instead of a series of one-off cases, which is the move from Stage 2 to Stage 3. It's still a draft; the comment period closed 27 Apr 2026.",
+      "caveat": "",
+      "links": [
+       [
+        "FDA — draft guidance (PDF)",
+        "https://www.fda.gov/media/191247/download"
+       ],
+       [
+        "BioPharma Dive — explainer",
+        "https://www.biopharmadive.com/trendline/gene-therapy/41/"
+       ]
+      ],
+      "tickers": [
+       "BEAM"
+      ]
+     },
+     {
+      "id": "pb5",
+      "slot": "s2a",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-11-02",
+      "title": "Recursion (RXRX): Phase 2 data in FAP",
+      "before": "AI drug-discovery companies had platforms and partnerships but little clinical proof.",
+      "changed": "REC-4881, an oral MEK1/2 inhibitor for familial adenomatous polyposis, cut median polyp burden by 47% after 12 weeks. Twelve weeks after stopping, 85% of evaluable patients were still below baseline. Q3 net loss narrowed to $119.0M from $162.3M.",
+      "why": "An AI-native pipeline producing a clinical signal is the evidence this sector needs to pass the Stage 2 failure filter.",
+      "caveat": "This is a small Phase 1b/2 study, not a pivotal trial.",
+      "links": [
+       [
+        "Recursion — Q3 2026 results",
+        "https://finviz.com/news/413647/recursion-reports-third-quarter-2026-financial-results-and-extends-cash-runway-highlights-positive-clinical-data-in-rec-4881-and-rec-1245-sanofi-development-candidate-option-and-appointment-of-fred-hassan-as-chair"
+       ]
+      ],
+      "tickers": [
+       "RXRX"
+      ]
+     },
+     {
+      "id": "pb6",
+      "slot": "s2b",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-11-05",
+      "title": "Isomorphic Labs: still preclinical",
+      "before": "Hassabis had said AI-designed drugs would be in trials by end-2025.",
+      "changed": "In Jan 2026 the target slipped to end-2026. As of 5 Nov, president Max Jaderberg says the programmes are still preclinical. Partners are Eli Lilly, Novartis and Johnson & Johnson.",
+      "why": "Even the best-funded corporate lab hasn't reached patients yet, which shows the sector is still in Stage 2. Exposure is through GOOGL.",
+      "caveat": "",
+      "links": [
+       [
+        "R&D World — interview",
+        "https://www.rdworldonline.com/?p=84144"
+       ],
+       [
+        "Reuters via Investing.com — timeline delay",
+        "https://www.investing.com/news/stock-market-news/googlebacked-ai-drug-discovery-startup-isomorphic-labs-delays-clinical-trial-timeline-4456134"
+       ]
+      ],
+      "tickers": [
+       "GOOGL"
+      ]
+     },
+     {
+      "id": "pb7",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "context",
+      "date": "",
+      "title": "DNA tetrahedron drug carriers (background, not new)",
+      "before": "",
+      "changed": "Four short DNA strands self-assemble into a tiny pyramid that cells take up readily. Short DNA 'aptamers' attached to its corners act as homing tags that bind tumour markers, and drugs ride inside or on the frame.",
+      "why": "Delivery is the general bottleneck for gene and RNA medicines. The open questions are stability in blood and manufacturing at scale.",
+      "caveat": "The digest cited this as news, but it's a long-running research theme with reviews going back to 2017–2024. I found no new milestone.",
+      "links": [
+       [
+        "Nanoscale Advances review (2024)",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265600"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "pb8",
+      "slot": "s4a",
+      "kind": "risk",
+      "verify": "verified",
+      "title": "Clinical attrition; AI design isn't clinical success",
+      "changed": "Most drug candidates still fail in human trials, and readouts are binary. Platform claims only count once Phase 2/3 data arrive.",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "pb9",
+      "slot": "s1",
+      "kind": "person",
+      "verify": "verified",
+      "title": "David Baker — Institute for Protein Design (UW)",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "pb10",
+      "slot": "s2b",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Demis Hassabis, John Jumper — DeepMind; Max Jaderberg — Isomorphic",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "pb11",
+      "slot": "s2a",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Fyodor Urnov (IGI Berkeley), Kiran Musunuru (CHOP) — bespoke editing",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "pb12",
+      "slot": "s1",
+      "kind": "person",
+      "verify": "context",
+      "title": "George Church — Harvard / Wyss",
+      "links": [],
+      "tickers": []
+     }
+    ]
+   },
+   "sentience-robotics": {
+    "stage": 3,
+    "signal": "advancing",
+    "thesis": "In 2026 humanoids moved from demos onto production lines. The competition is now over the robot 'brain' (foundation models) and over the actuators and magnets that limit how many can be built.",
+    "items": [
+     {
+      "id": "sr1",
+      "slot": "s3a",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026-10-21",
+      "title": "Tesla starts Optimus production at Fremont",
+      "before": "Optimus units were hand-built prototypes.",
+      "changed": "Tesla says the first robots built to production quality are coming off a line in the old Model S/X space at Fremont, designed for about 1 million units a year. Musk targets 20,000 a week by end-2027, with deliveries to outside companies around then. He named robot hands and Chinese rare-earth magnet restrictions as open problems.",
+      "why": "This is the clearest Stage 3 signal: capital spent on scaled manufacturing. The magnet issue ties the sector straight to the resource-bottleneck branch.",
+      "caveat": "'Early production' ramps are slow. Tesla's production targets have historically slipped.",
+      "links": [
+       [
+        "TechCrunch — production start",
+        "https://techcrunch.com/2026/10/21/tesla-stars-optimus-robot-production-in-california-as-profit-falls-43/"
+       ],
+       [
+        "Drive Tesla Canada — call details",
+        "https://driveteslacanada.ca/news/tesla-optimus-production-fremont-20000-week/"
+       ]
+      ],
+      "tickers": [
+       "TSLA"
+      ]
+     },
+     {
+      "id": "sr2",
+      "slot": "s2b",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026-07-30",
+      "title": "Gemini Robotics 2: one model runs a whole humanoid body",
+      "before": "Gemini Robotics 1.5 controlled only a robot's upper body, for tabletop tasks.",
+      "changed": "There are three models. ER 2 plans and talks to people, a vision-language-action model turns plans into whole-body motor commands, and an on-device version runs without a network. DeepMind says the system adapts to a new robot body in hours, from fewer than 200 examples. On 13 Nov, Gemini Robotics 2.5 reported a 96% success rate in an automotive parts-kitting pilot with Apptronik and Mercedes-Benz.",
+      "why": "If a single 'brain' can move between robot bodies cheaply, hardware becomes less differentiated and the value shifts to model owners. That favours GOOGL and NVDA over hardware-only firms.",
+      "caveat": "Most results are shown on video and are hard to benchmark independently.",
+      "links": [
+       [
+        "Google DeepMind — Gemini Robotics 2",
+        "https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/"
+       ],
+       [
+        "Robotics 24/7 — Gemini Robotics 2.5",
+        "https://www.robotics247.com/article/google-deepmind-introduces-gemini-robotics-2.5-ai-model-to-improve-robot-dexterity-and-reliability"
+       ]
+      ],
+      "tickers": [
+       "GOOGL"
+      ]
+     },
+     {
+      "id": "sr3",
+      "slot": "s2a",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-06",
+      "title": "Figure AI: Figure 03 working at BMW; $39B valuation",
+      "before": "Figure ran pilot demos with its 02 robot.",
+      "changed": "Figure 03 began logistics sequencing at BMW in June 2026. In May, CEO Brett Adcock said robots sorted packages for about 50 hours straight without human intervention. Figure says its robots now run in three US states.",
+      "why": "This is the top-tier VC-backed startup from the Stage 2 diagram moving toward industrial scale. It's private, so there's no ticker.",
+      "caveat": "Most performance figures come from the company itself. A former safety head filed a wrongful-termination suit in Nov 2025, alleging he was fired after warning about the robots' force.",
+      "links": [
+       [
+        "Bloomberg — 50-hour run",
+        "https://www.bloomberg.com/news/articles/2026-05-15/robotics-ceo-vows-no-intervention-in-humanoids-viral-trial-run"
+       ],
+       [
+        "eWeek — Figure 03 production",
+        "https://www.eweek.com/news/figure-03-humanoid-robot-production-helix-ai/"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "sr4",
+      "slot": "s3b",
+      "kind": "dev",
+      "verify": "context",
+      "date": "2026-H1",
+      "title": "China ships almost all humanoids",
+      "before": "",
+      "changed": "Of roughly 19,100 humanoids delivered worldwide in H1 2026, more than 97% reportedly came from Chinese makers. AgiBot (~8,400) overtook Unitree (~5,900).",
+      "why": "Volume, and the supply-chain learning that comes with it, is accumulating in China. US players are competing on models and high-end hardware.",
+      "caveat": "These figures come from a single secondary source, so treat them as indicative.",
+      "links": [
+       [
+        "EdgeX — milestones roundup",
+        "https://pro.edgex.exchange/en-US/news/article/humanoid-robots-figure-boston-dynamics-unitree-milestones"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "sr5",
+      "slot": "s3c",
+      "kind": "co",
+      "verify": "verified",
+      "date": "",
+      "title": "Actuators and magnets: Harmonic Drive (6324.T), Nabtesco (6268.T)",
+      "before": "",
+      "changed": "Every humanoid joint needs precision reducers (strain-wave or cycloidal gears) and rare-earth motors. Tesla has cited Chinese magnet export restrictions as a constraint.",
+      "why": "These are picks-and-shovels on the bottleneck branch. Both are Tokyo-listed, so Alpha Vantage's free plan won't quote them here.",
+      "caveat": "",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "sr6",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2026",
+      "title": "Machine-consciousness evaluation becomes a research programme",
+      "before": "Claims about AI consciousness rested on conversation transcripts and intuition.",
+      "changed": "Rethink Priorities' Digital Consciousness Model (Jan 2026) weights many rival theories of consciousness at once. It finds the evidence against LLM consciousness weaker than the evidence against simpler AI systems. An AAAI symposium paper (May 2026) proposed combined behavioural, mechanistic and perturbation tests, with role-play controls. Critics argue the indicators can't be calibrated without ground truth.",
+      "why": "This shapes future regulation and how labs treat their models. It's a Stage 1 debate with no consensus and no direct investment exposure.",
+      "caveat": "The digest's 'airgap containment protocols' and 'self-reflection bounds' weren't specific enough to verify. These are the concrete works I found.",
+      "links": [
+       [
+        "arXiv — Digital Consciousness Model",
+        "https://arxiv.org/abs/2601.17060"
+       ],
+       [
+        "AAAI — Triangulated assessment stack",
+        "https://ojs.aaai.org/index.php/AAAI-SS/article/view/42552"
+       ],
+       [
+        "arXiv — the calibration problem",
+        "https://arxiv.org/abs/2603.27597"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "sr7",
+      "slot": "s3a",
+      "kind": "co",
+      "verify": "context",
+      "title": "Symbotic (SYM) — warehouse automation at scale",
+      "changed": "Included in the digest's investment table. These are non-humanoid robots already deployed at scale.",
+      "links": [],
+      "tickers": [
+       "SYM"
+      ]
+     },
+     {
+      "id": "sr8",
+      "slot": "s4a",
+      "kind": "risk",
+      "verify": "verified",
+      "title": "Video demos aren't deployed fleets",
+      "changed": "Few independent benchmarks exist; capex is cyclical; there's safety liability. Expect many humanoid start-ups to be culled when customers demand uptime numbers.",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "sr9",
+      "slot": "s2a",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Brett Adcock — Figure AI; Geordie Rose — Sanctuary AI; Rodney Brooks — Robust AI",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "sr10",
+      "slot": "s2b",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Carolina Parada — VP Robotics, Google DeepMind",
+      "links": [],
+      "tickers": []
+     }
+    ]
+   },
+   "modular-reactors": {
+    "stage": 3,
+    "signal": "steady",
+    "thesis": "US regulators are issuing permits and utilities are signing large deployment deals. But the first project of the leading design is now late and over budget, so construction cost is the number to watch.",
+    "items": [
+     {
+      "id": "mr1",
+      "slot": "s3a",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2026-09-29",
+      "title": "NRC construction permit for TVA's Clinch River SMR",
+      "before": "TVA held only an early site permit (2019) for Clinch River, which approves a location but not a specific plant.",
+      "changed": "After a 14-month review, the Nuclear Regulatory Commission approved a construction permit for one GE Vernova Hitachi BWRX-300 at the site. It's the first US construction permit for a small modular reactor. TVA still needs a separate operating licence and hasn't announced a construction date.",
+      "why": "This creates a licensing template that other utilities can reuse for the same design, which lowers regulatory risk for GE Vernova's order book.",
+      "caveat": "The digest dated this to December and cited docket 52-047. The permit was issued 29 Sep 2026 under docket 50-0615.",
+      "links": [
+       [
+        "NRC — press release",
+        "https://www.nrc.gov/about-nrc/news-releases/2026/26-079"
+       ],
+       [
+        "World Nuclear News — coverage",
+        "https://world-nuclear-news.org/articles/first-construction-permit-issued-for-bwrx300-smr-in-us"
+       ]
+      ],
+      "tickers": [
+       "GEV"
+      ]
+     },
+     {
+      "id": "mr2",
+      "slot": "s3c",
+      "kind": "risk",
+      "verify": "verified",
+      "date": "2026-11-10",
+      "title": "Darlington SMR: late and over budget",
+      "before": "Ontario Power Generation's first BWRX-300 at Darlington was targeted for commercial operation in October 2030, within a C$7.7B budget.",
+      "changed": "In its Q3 results, OPG said Unit 1 will miss the 2030 date and exceed the budget. It blamed the vendor's ongoing first-of-a-kind engineering, which is affecting construction and the supply chain. A revised cost and schedule is still to come.",
+      "why": "This is the first real cost data point for the design that TVA and others plan to copy. A first unit being late is normal, but the size of the overrun will set expectations for every follow-on project.",
+      "caveat": "The new cost and date haven't been published yet.",
+      "links": [
+       [
+        "World Nuclear News — OPG revision",
+        "https://www.world-nuclear-news.org/articles/opg-to-revise-timeline-and-cost-of-first-smr-unit"
+       ],
+       [
+        "Canary Media — context",
+        "https://www.canarymedia.com/articles/nuclear/small-modular-nuclear-reactor-late-canada"
+       ]
+      ],
+      "tickers": [
+       "GEV"
+      ]
+     },
+     {
+      "id": "mr3",
+      "slot": "s3b",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2025-09-03",
+      "title": "TVA–ENTRA1: up to 6 GW of NuScale plants",
+      "before": "NuScale had an approved design but no large customer program.",
+      "changed": "ENTRA1, NuScale's exclusive commercial partner, agreed with TVA to finance, own and build up to six plants and sell the power to TVA under future purchase agreements. No timeline or prices were disclosed.",
+      "why": "This is the demand-pull branch of the map: utility and data-centre demand turning into named programs. Until binding contracts are signed, it's an intent, not revenue.",
+      "caveat": "",
+      "links": [
+       [
+        "World Nuclear News — agreement",
+        "https://wnn.world-nuclear.org/articles/tva-entra1-energy-team-up-for-smr-deployment"
+       ]
+      ],
+      "tickers": [
+       "SMR"
+      ]
+     },
+     {
+      "id": "mr4",
+      "slot": "s3a",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-11-11",
+      "title": "Oklo: regulatory clearance and a manufacturing deal",
+      "before": "Oklo was pre-revenue, with no binding customer contracts.",
+      "changed": "The stock rose about 4% on 11 Nov after DOE cleared its Idaho test facility for ongoing operations. Its Q3 update also disclosed an agreement with U.S. Forged Rings that reserves large-component manufacturing capacity for 2030–2035.",
+      "why": "Locking in supply-chain capacity early is the kind of moat-building Stage 3 rewards. Analysts still expect little revenue before 2028, and it hasn't announced a first-plant price or a binding customer.",
+      "caveat": "",
+      "links": [
+       [
+        "ANS Nuclear News — Oklo roundup",
+        "https://www.ans.org/news/article-8581/oklo-roundup-groves1-plans-centrus-contract-aurora-concrete/"
+       ],
+       [
+        "TIKR — stock reaction",
+        "https://www.tikr.com/blog/oklo-rises-4-as-doe-clears-groves-1-reactor-for-unrestricted-operations-reset-the-nuclear-industrys-expectations"
+       ]
+      ],
+      "tickers": [
+       "OKLO"
+      ]
+     },
+     {
+      "id": "mr5",
+      "slot": "s3a",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2026-10-08",
+      "title": "Tianwan-7 (China): a large reactor, not an SMR",
+      "before": "",
+      "changed": "The unit is a 1.2 GW Russian-designed VVER-1200, built by Rosatom and CNNC. It connected to the grid on 8 Oct 2026, and commercial operation is expected within the year.",
+      "why": "It shows the pace of China's reactor buildout, but it says nothing about how small modular designs are progressing.",
+      "caveat": "The digest filed this under SMRs and gave 1 Dec as the commercial-operation date. I couldn't confirm that date.",
+      "links": [
+       [
+        "Global Times — grid connection",
+        "https://www.globaltimes.cn/page/202610/1371828.shtml"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "mr6",
+      "slot": "s4b",
+      "kind": "co",
+      "verify": "verified",
+      "title": "Licensed vendors: GE Vernova (GEV), NuScale (SMR), Oklo (OKLO)",
+      "changed": "The moat in this sector is regulatory approval plus a supply chain that can deliver. Few designers have both.",
+      "links": [],
+      "tickers": [
+       "GEV",
+       "SMR",
+       "OKLO"
+      ]
+     },
+     {
+      "id": "mr7",
+      "slot": "s3c",
+      "kind": "co",
+      "verify": "context",
+      "title": "Fuel supply: Cameco (CCJ)",
+      "changed": "Listed in the digest as a supply-chain play on new reactor demand.",
+      "links": [],
+      "tickers": [
+       "CCJ"
+      ]
+     },
+     {
+      "id": "mr8",
+      "slot": "s4a",
+      "kind": "risk",
+      "verify": "verified",
+      "title": "Regulatory delays, capex overruns, no binding orders",
+      "changed": "First-of-a-kind cost overruns (see Darlington) and long licensing cycles can sink weaker developers before their first plant runs.",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "mr9",
+      "slot": "s2a",
+      "kind": "person",
+      "verify": "context",
+      "title": "Jacob DeWitte — Oklo; Bret Kugelmass — Last Energy; John Hopkins — NuScale",
+      "links": [],
+      "tickers": []
+     }
+    ]
+   },
+   "quantum-neuromorphic": {
+    "stage": 2,
+    "signal": "advancing",
+    "thesis": "Error correction now works well enough that roadmaps to fault-tolerant machines around 2029 look credible, and the first quantum IPO has happened. Neuromorphic chips are shipping into edge devices but remain a niche.",
+    "items": [
+     {
+      "id": "qn1",
+      "slot": "s2a",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026-10-19",
+      "title": "Quantinuum: an error-corrected qubit at 5 errors per million",
+      "before": "Physical qubits make errors roughly once per thousand operations. Error correction spreads one 'logical' qubit across many physical ones, but it only pays off if adding qubits reduces errors faster than it adds them. Google showed that in 2024, roughly halving errors with each size step.",
+      "changed": "On its 98-qubit Helios machine, Quantinuum held a logical qubit at a 5-in-a-million error rate per correction round. That's 10x better than its own September record and about 100x better than the best published result on other hardware. Errors fell about twelvefold each time the code was enlarged.",
+      "why": "This de-risks the step from 'noisy' machines to fault-tolerant ones. Quantinuum says it puts its Apollo system on track for 2029.",
+      "caveat": "This is a single logical qubit in memory. Useful algorithms need many logical qubits running long computations.",
+      "links": [
+       [
+        "HPCwire — announcement",
+        "https://hpcwire.com/off-the-wire/quantinuum-reports-99-9995-logical-fidelity-on-helios-quantum-computer"
+       ],
+       [
+        "PostQuantum — technical summary",
+        "https://postquantum.com/industry-news/quantinuum-color-code-helios/"
+       ]
+      ],
+      "tickers": [
+       "QNT"
+      ]
+     },
+     {
+      "id": "qn2",
+      "slot": "s2a",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-06-04",
+      "title": "Quantinuum IPO (QNT): the first quantum IPO",
+      "before": "Quantum exposure came only through SPAC-era small caps.",
+      "changed": "Honeywell's majority-owned Quantinuum priced at $60 and opened at $68 on Nasdaq. Q1 2026 revenue was $5.2M, with a $136.6M net loss.",
+      "why": "This is the 'liquidity reality' box from your Stage 5 diagram arriving early: a pure play listed before it has meaningful revenue.",
+      "caveat": "",
+      "links": [
+       [
+        "Quartz — debut",
+        "https://qz.com/quantinuum-ipo-nasdaq-debut-quantum-computing-060426"
+       ]
+      ],
+      "tickers": [
+       "QNT"
+      ]
+     },
+     {
+      "id": "qn3",
+      "slot": "s2a",
+      "kind": "co",
+      "verify": "verified",
+      "date": "2026-11-05",
+      "title": "IonQ Q3: $173.8M revenue, guidance raised to $505–515M",
+      "before": "IonQ guided to $450–460M for 2026.",
+      "changed": "Q3 revenue rose 336% year on year, and backlog reached $1.2B. IonQ closed a $2.0B share sale in October and bought Elisity (a security company) in an all-stock deal. It says its next-generation system's 2027 capacity is sold out.",
+      "why": "This is the strongest revenue story among the pure plays. But part of the growth is bought through acquisitions and funded through dilution.",
+      "caveat": "Even so, the stock was down about 37% year to date in early November.",
+      "links": [
+       [
+        "IonQ — Q3 release",
+        "https://ionq.com/news/ionq-announces-record-3q26-revenues-and-raises-fy2026-guidance-to-505---515-million-as-backlog-grows-to-1-2-billion"
+       ],
+       [
+        "StockStory — reaction",
+        "https://stockstory.org/us/stocks/nyse/ionq/news/why-up-down/why-ionq-ionq-stock-is-up-today-9"
+       ]
+      ],
+      "tickers": [
+       "IONQ"
+      ]
+     },
+     {
+      "id": "qn4",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "corrected",
+      "date": "2026-06",
+      "title": "Quantum-dot light sources made on a production line",
+      "before": "Sources that emit chains of entangled photons ('cluster states', the raw material for photonic quantum computing and quantum networks) were one-off lab devices that managed about two entangled photons.",
+      "changed": "Quandela and C2N report devices from a pilot production line with 93.5% spin-photon entangling fidelity, a 7-qubit linear cluster, and a 6-photon cluster, about three times the previous count. A separate July preprint made cluster states directly at telecom-fibre wavelengths.",
+      "why": "Making these sources on a production line, rather than as lab one-offs, is what photonic quantum computing needs to scale.",
+      "caveat": "The digest's 'above 90% fidelity, path to 12-qubit cluster states' is the closest match I found. I couldn't find a 12-qubit result.",
+      "links": [
+       [
+        "arXiv — industry-ready spin-photon interfaces",
+        "https://arxiv.org/pdf/2606.27787"
+       ],
+       [
+        "arXiv — telecom C-band cluster states",
+        "https://arxiv.org/abs/2607.04896"
+       ]
+      ],
+      "tickers": []
+     },
+     {
+      "id": "qn5",
+      "slot": "s2a",
+      "kind": "dev",
+      "verify": "verified",
+      "date": "2026",
+      "title": "Neuromorphic chips ship at the edge",
+      "before": "Spiking-neuron chips were mostly research platforms such as Intel's Loihi.",
+      "changed": "BrainChip's AKD1500 co-processor (GlobalFoundries 22nm) was scheduled for volume production in Q3 2026. The largest research systems now reach 1–2 billion simulated neurons: Intel's Hala Point and Zhejiang's Darwin Monkey.",
+      "why": "These chips compute only when a 'neuron' fires, which saves power on sparse sensor data such as always-on cameras and wearables. That's a real niche, but not a challenge to GPUs.",
+      "caveat": "Several 2026 articles about an Intel 'Loihi 3' come from low-quality sources. I left them out.",
+      "links": [
+       [
+        "All About Circuits — AKD1500",
+        "https://allaboutcircuits.com/industry-articles/how-neuromorphic-chips-are-revolutionizing-the-edge"
+       ],
+       [
+        "SemiconductorX — system sizes",
+        "https://semiconductorx.com/chip-type-neuromorphic.html"
+       ]
+      ],
+      "tickers": [
+       "INTC"
+      ]
+     },
+     {
+      "id": "qn6",
+      "slot": "s1",
+      "kind": "dev",
+      "verify": "unverified",
+      "title": "Hybrid neuromorphic–quantum pilots (NSF)",
+      "changed": "This is from the digest. I couldn't find a specific NSF program or result matching it.",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "qn7",
+      "slot": "s5b",
+      "kind": "co",
+      "verify": "context",
+      "title": "Tech giants: IBM, Intel, Google",
+      "changed": "These have balance sheets that can outlast pure plays, plus in-house quantum and neuromorphic programs.",
+      "links": [],
+      "tickers": [
+       "IBM",
+       "INTC",
+       "GOOGL"
+      ]
+     },
+     {
+      "id": "qn8",
+      "slot": "s4a",
+      "kind": "risk",
+      "verify": "verified",
+      "title": "Cash burn, dilution, CUDA lock-in",
+      "changed": "Quantum pure plays fund themselves with share sales. Neuromorphic chips face a software ecosystem built around Nvidia.",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "qn9",
+      "slot": "s1",
+      "kind": "person",
+      "verify": "context",
+      "title": "Chris Monroe (IonQ), Steve Furber (SpiNNaker), Kwabena Boahen (Stanford), Pascale Senellart (C2N/Quandela)",
+      "links": [],
+      "tickers": []
+     },
+     {
+      "id": "qn10",
+      "slot": "s2a",
+      "kind": "person",
+      "verify": "verified",
+      "title": "Rajeeb Hazra — CEO, Quantinuum",
+      "links": [],
+      "tickers": []
+     }
+    ]
+   }
+  }
+ }
+}

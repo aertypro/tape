@@ -1,0 +1,102 @@
+{
+ "asof": "2026-12-02",
+ "groups": [
+  {
+   "name": "AI accelerators & CPUs",
+   "zh": "AI 加速器與處理器",
+   "tickers": [
+    [
+     "NVDA",
+     "Nvidia"
+    ],
+    [
+     "AMD",
+     "AMD"
+    ],
+    [
+     "AVGO",
+     "Broadcom"
+    ],
+    [
+     "MRVL",
+     "Marvell"
+    ],
+    [
+     "QCOM",
+     "Qualcomm"
+    ],
+    [
+     "INTC",
+     "Intel"
+    ]
+   ]
+  },
+  {
+   "name": "Foundry, memory & equipment",
+   "zh": "晶圓代工、記憶體與設備",
+   "tickers": [
+    [
+     "TSM",
+     "TSMC (ADR)"
+    ],
+    [
+     "MU",
+     "Micron"
+    ],
+    [
+     "ASML",
+     "ASML (ADR)"
+    ]
+   ]
+  },
+  {
+   "name": "Servers & networking",
+   "zh": "伺服器與網通",
+   "tickers": [
+    [
+     "DELL",
+     "Dell"
+    ],
+    [
+     "SMCI",
+     "Super Micro"
+    ],
+    [
+     "HPE",
+     "HP Enterprise"
+    ],
+    [
+     "ANET",
+     "Arista Networks"
+    ]
+   ]
+  }
+ ],
+ "earnings": {},
+ "note": "Prices are end-of-day closes (Alpha Vantage). Trailing EPS, shares, revenue, margins, cash and debt come from SEC XBRL filings; forward EPS from Alpha Vantage estimates (usually non-GAAP). Check filings before relying on a single figure.",
+ "fund": {
+  "AMD": {
+   "asof": "2026-12-02",
+   "period": "Q3 2026 · 10-Q 4 Nov",
+   "rev_ttm": 45436000000.0,
+   "q_rev": 13377000000.0,
+   "q_rev_ly": 9246000000.0,
+   "gp_ttm": 24406000000.0,
+   "oi_ttm": 8050000000.0,
+   "ebitda_ttm": 10871000000.0,
+   "cash": 15776000000.0,
+   "debt": 7079000000.0,
+   "eps_fwd": 17.607,
+   "eps_fwd_30d": 15.856,
+   "fwd_label": "FY Dec 2027",
+   "est_up30": 35,
+   "est_down30": 3,
+   "est_n": 49,
+   "note": "EBITDA uses trailing operating income plus FY2025 depreciation and amortization (quarterly D&A not tagged). Debt excludes any current portion not tagged in the latest 10-Q.",
+   "src": [
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0000002488/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  }
+ }
+}

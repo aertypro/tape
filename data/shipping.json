@@ -1,0 +1,834 @@
+{
+ "asof": "2026-12-02",
+ "window": "23–28 Nov 2026 vs 23–28 Nov 2025 (daily averages)",
+ "chokepoints": [
+  {
+   "id": "cp1",
+   "name": "Suez Canal",
+   "zh": "蘇伊士運河",
+   "lat": 30.59,
+   "lon": 32.44,
+   "wk": [
+    42.3,
+    13.3,
+    14.8
+   ],
+   "ly": [
+    45.3,
+    9.8,
+    16.2
+   ],
+   "status": "normal",
+   "note": "Container transits are up about a third on a year ago while total traffic is slightly down: some container lines appear to be returning to the Red Sea route."
+  },
+  {
+   "id": "cp2",
+   "name": "Panama Canal",
+   "zh": "巴拿馬運河",
+   "lat": 9.12,
+   "lon": -79.77,
+   "wk": [
+    26.8,
+    7.8,
+    10.8
+   ],
+   "ly": [
+    33.0,
+    7.5,
+    13.8
+   ],
+   "status": "reduced",
+   "note": "Down about a fifth on a year ago, mostly fewer tankers. Container transits are steady."
+  },
+  {
+   "id": "cp3",
+   "name": "Bosporus Strait",
+   "zh": "博斯普魯斯海峽",
+   "lat": 41.17,
+   "lon": 29.09,
+   "wk": [
+    50.5,
+    5.2,
+    15.5
+   ],
+   "ly": [
+    105.0,
+    11.2,
+    23.3
+   ],
+   "status": "severe",
+   "note": "Traffic roughly halved from a year ago."
+  },
+  {
+   "id": "cp4",
+   "name": "Bab el-Mandeb",
+   "zh": "曼德海峽",
+   "lat": 12.79,
+   "lon": 43.35,
+   "wk": [
+    25.8,
+    6.3,
+    8.5
+   ],
+   "ly": [
+    38.2,
+    6.5,
+    12.7
+   ],
+   "status": "reduced",
+   "note": "Down about a third, mostly tankers. Houthi threats around the strait remain a risk to Red Sea shipping."
+  },
+  {
+   "id": "cp5",
+   "name": "Malacca Strait",
+   "zh": "麻六甲海峽",
+   "lat": 1.52,
+   "lon": 102.67,
+   "wk": [
+    216.0,
+    59.8,
+    73.3
+   ],
+   "ly": [
+    226.2,
+    60.5,
+    81.5
+   ],
+   "status": "normal",
+   "note": "Near normal. The main Asia–Europe and Gulf–Asia artery."
+  },
+  {
+   "id": "cp6",
+   "name": "Strait of Hormuz",
+   "zh": "荷莫茲海峽",
+   "lat": 26.3,
+   "lon": 56.86,
+   "wk": [
+    1.5,
+    0.2,
+    0.5
+   ],
+   "ly": [
+    54.0,
+    9.0,
+    28.8
+   ],
+   "status": "severe",
+   "note": "Tracked transits are almost zero, but this understates real traffic: many tankers cross with their AIS transponders off, often escorted. Shipping groups put traffic roughly 65% below pre-conflict levels. The US–Iran conflict began 28 Feb 2026."
+  },
+  {
+   "id": "cp7",
+   "name": "Cape of Good Hope",
+   "zh": "好望角",
+   "lat": -34.93,
+   "lon": 20.88,
+   "wk": [
+    72.3,
+    11.3,
+    14.5
+   ],
+   "ly": [
+    94.3,
+    21.3,
+    19.7
+   ],
+   "status": "reduced",
+   "note": "Down about a quarter, with container ships down almost half: consistent with fewer Asia–Europe diversions around Africa."
+  },
+  {
+   "id": "cp8",
+   "name": "Gibraltar Strait",
+   "zh": "直布羅陀海峽",
+   "lat": 35.94,
+   "lon": -5.75,
+   "wk": [
+    136.5,
+    33.7,
+    39.3
+   ],
+   "ly": [
+    135.0,
+    31.5,
+    46.8
+   ],
+   "status": "normal",
+   "note": "Normal."
+  },
+  {
+   "id": "cp9",
+   "name": "Dover Strait",
+   "zh": "多佛海峽",
+   "lat": 51.03,
+   "lon": 1.51,
+   "wk": [
+    176.8,
+    37.7,
+    61.0
+   ],
+   "ly": [
+    170.0,
+    36.2,
+    58.0
+   ],
+   "status": "normal",
+   "note": "Normal."
+  },
+  {
+   "id": "cp11",
+   "name": "Taiwan Strait",
+   "zh": "台灣海峽",
+   "lat": 24.72,
+   "lon": 119.83,
+   "wk": [
+    227.2,
+    85.7,
+    47.8
+   ],
+   "ly": [
+    221.8,
+    86.5,
+    49.5
+   ],
+   "status": "normal",
+   "note": "Normal. One of the busiest container corridors in the world."
+  },
+  {
+   "id": "cp12",
+   "name": "Korea Strait",
+   "zh": "對馬海峽",
+   "lat": 34.13,
+   "lon": 129.21,
+   "wk": [
+    182.3,
+    51.7,
+    50.3
+   ],
+   "ly": [
+    220.3,
+    50.8,
+    62.0
+   ],
+   "status": "reduced",
+   "note": "Down about a sixth on a year ago, mostly tankers."
+  },
+  {
+   "id": "cp14",
+   "name": "Luzon Strait",
+   "zh": "呂宋海峽",
+   "lat": 20.49,
+   "lon": 121.35,
+   "wk": [
+    97.0,
+    10.3,
+    31.2
+   ],
+   "ly": [
+    64.3,
+    8.5,
+    21.3
+   ],
+   "status": "normal",
+   "note": "Up about half on a year ago: some traffic appears to be routing east of Taiwan."
+  }
+ ],
+ "lanes": [
+  {
+   "id": "tp",
+   "name": "Transpacific: Shanghai → Los Angeles",
+   "zh": "跨太平洋：上海 → 洛杉磯",
+   "path": [
+    [
+     121.8,
+     31.0
+    ],
+    [
+     131,
+     31
+    ],
+    [
+     150,
+     36
+    ],
+    [
+     180,
+     40
+    ],
+    [
+     -150,
+     40
+    ],
+    [
+     -130,
+     36
+    ],
+    [
+     -118.3,
+     33.7
+    ]
+   ],
+   "w": 5,
+   "rate": {
+    "route": "Shanghai–Los Angeles",
+    "now": 6437,
+    "wow": -8
+   },
+   "via": [],
+   "note": "The largest container lane into the US. Spot rates have fallen for several weeks; the composite index is still more than double its level a year ago."
+  },
+  {
+   "id": "pn",
+   "name": "Asia → US East Coast via Panama",
+   "zh": "亞洲 → 美東（經巴拿馬）",
+   "path": [
+    [
+     121.8,
+     31.0
+    ],
+    [
+     140,
+     28
+    ],
+    [
+     180,
+     20
+    ],
+    [
+     -140,
+     14
+    ],
+    [
+     -100,
+     10
+    ],
+    [
+     -82,
+     7.5
+    ],
+    [
+     -79.7,
+     9.1
+    ],
+    [
+     -76,
+     15
+    ],
+    [
+     -74,
+     25
+    ],
+    [
+     -74.0,
+     40.6
+    ]
+   ],
+   "w": 3,
+   "rate": {
+    "route": "Shanghai–New York",
+    "now": 7615,
+    "wow": -7
+   },
+   "via": [
+    "cp2"
+   ],
+   "note": "Highest-priced lane in Drewry's index. Panama traffic is down about a fifth on a year ago."
+  },
+  {
+   "id": "ae",
+   "name": "Asia → North Europe via Suez",
+   "zh": "亞洲 → 北歐（經蘇伊士）",
+   "path": [
+    [
+     121.8,
+     31.0
+    ],
+    [
+     118,
+     20
+    ],
+    [
+     109,
+     8
+    ],
+    [
+     102.7,
+     1.5
+    ],
+    [
+     95,
+     6
+    ],
+    [
+     80,
+     6
+    ],
+    [
+     60,
+     13
+    ],
+    [
+     45,
+     12.5
+    ],
+    [
+     43.3,
+     12.8
+    ],
+    [
+     38,
+     20
+    ],
+    [
+     33.6,
+     27.5
+    ],
+    [
+     32.4,
+     30.6
+    ],
+    [
+     30,
+     33
+    ],
+    [
+     15,
+     36
+    ],
+    [
+     -5.7,
+     35.9
+    ],
+    [
+     -10,
+     40
+    ],
+    [
+     -6,
+     48.5
+    ],
+    [
+     1.5,
+     51
+    ],
+    [
+     4.0,
+     51.95
+    ]
+   ],
+   "w": 4,
+   "rate": {
+    "route": "Shanghai–Rotterdam",
+    "now": 3485,
+    "wow": 0
+   },
+   "via": [
+    "cp5",
+    "cp4",
+    "cp1",
+    "cp8",
+    "cp9"
+   ],
+   "note": "The Red Sea route. Suez container transits are up on a year ago while the Cape route is down, so more ships appear to be using it again."
+  },
+  {
+   "id": "cape",
+   "name": "Asia → Europe around Africa",
+   "zh": "亞洲 → 歐洲（繞好望角）",
+   "path": [
+    [
+     102.7,
+     1.5
+    ],
+    [
+     90,
+     -5
+    ],
+    [
+     60,
+     -20
+    ],
+    [
+     35,
+     -33
+    ],
+    [
+     20.9,
+     -34.9
+    ],
+    [
+     10,
+     -25
+    ],
+    [
+     0,
+     -5
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     -15,
+     30
+    ],
+    [
+     -10,
+     40
+    ],
+    [
+     -6,
+     48.5
+    ],
+    [
+     1.5,
+     51
+    ],
+    [
+     4.0,
+     51.95
+    ]
+   ],
+   "w": 2,
+   "dash": true,
+   "rate": null,
+   "via": [
+    "cp7"
+   ],
+   "note": "The diversion route used while the Red Sea is risky. It adds roughly 10–14 days per voyage. Cape transits are down about a quarter on a year ago."
+  },
+  {
+   "id": "med",
+   "name": "Asia → Mediterranean",
+   "zh": "亞洲 → 地中海",
+   "path": [
+    [
+     32.4,
+     30.6
+    ],
+    [
+     25,
+     34
+    ],
+    [
+     15,
+     38
+    ],
+    [
+     8.9,
+     44.4
+    ]
+   ],
+   "w": 2,
+   "rate": {
+    "route": "Shanghai–Genoa",
+    "now": 4802,
+    "wow": 8
+   },
+   "via": [
+    "cp1"
+   ],
+   "note": "Branches off the Suez route. The only major lane where rates rose this week."
+  },
+  {
+   "id": "gulf",
+   "name": "Gulf energy → East Asia",
+   "zh": "波斯灣能源 → 東亞",
+   "path": [
+    [
+     51.5,
+     25.5
+    ],
+    [
+     56.9,
+     26.3
+    ],
+    [
+     60,
+     22
+    ],
+    [
+     70,
+     12
+    ],
+    [
+     85,
+     5
+    ],
+    [
+     95,
+     6
+    ],
+    [
+     102.7,
+     1.5
+    ],
+    [
+     109,
+     8
+    ],
+    [
+     118,
+     20
+    ],
+    [
+     125,
+     30
+    ],
+    [
+     129,
+     34
+    ]
+   ],
+   "w": 3,
+   "alert": true,
+   "rate": null,
+   "via": [
+    "cp6",
+    "cp5"
+   ],
+   "note": "Oil and LNG from the Gulf to China, Japan, Korea and Taiwan. Severely disrupted at Hormuz since the conflict began on 28 Feb 2026."
+  }
+ ],
+ "wci": {
+  "date": "2026-11-26",
+  "comp": 4032,
+  "wow": -3,
+  "yoy_note": "+126% vs a year ago (19 Nov reading)",
+  "routes": [
+   [
+    "Shanghai–Los Angeles",
+    6437,
+    -8
+   ],
+   [
+    "Shanghai–New York",
+    7615,
+    -7
+   ],
+   [
+    "Shanghai–Rotterdam",
+    3485,
+    0
+   ],
+   [
+    "Shanghai–Genoa",
+    4802,
+    8
+   ]
+  ],
+  "outlook": "Drewry expects continued freight-rate volatility in December."
+ },
+ "taiwan": {
+  "month": "2026-10",
+  "exports": 96.76,
+  "exports_yoy": 58.9,
+  "ict": 47.6,
+  "ict_yoy": 72.9,
+  "orders": 123.82,
+  "orders_yoy": 78.3,
+  "us": 32.93,
+  "us_yoy": 55.9,
+  "europe": 5.95,
+  "japan": 3.67,
+  "surplus": 27.88
+ },
+ "twflows": [
+  {
+   "id": "tw-us",
+   "name": "Taiwan → United States",
+   "zh": "台灣 → 美國",
+   "from": [
+    120.3,
+    22.6
+   ],
+   "to": [
+    -118.3,
+    33.7
+   ],
+   "path": [
+    [
+     120.3,
+     22.6
+    ],
+    [
+     135,
+     25
+    ],
+    [
+     160,
+     32
+    ],
+    [
+     180,
+     37
+    ],
+    [
+     -150,
+     38
+    ],
+    [
+     -130,
+     35
+    ],
+    [
+     -118.3,
+     33.7
+    ]
+   ],
+   "val": 32.93,
+   "yoy": 55.9,
+   "note": "Record US$32.93B in October, up 55.9% on a year ago: AI servers and chips. Much of the chip value moves by air from Taoyuan; servers go by sea."
+  },
+  {
+   "id": "tw-eu",
+   "name": "Taiwan → Europe",
+   "zh": "台灣 → 歐洲",
+   "from": [
+    120.3,
+    22.6
+   ],
+   "to": [
+    4.0,
+    51.95
+   ],
+   "path": [
+    [
+     120.3,
+     22.6
+    ],
+    [
+     112,
+     12
+    ],
+    [
+     102.7,
+     1.5
+    ],
+    [
+     80,
+     6
+    ],
+    [
+     45,
+     12.5
+    ],
+    [
+     32.4,
+     30.6
+    ],
+    [
+     15,
+     36
+    ],
+    [
+     -5.7,
+     35.9
+    ],
+    [
+     -6,
+     48.5
+    ],
+    [
+     4.0,
+     51.95
+    ]
+   ],
+   "val": 5.95,
+   "yoy": null,
+   "note": "US$5.95B in October, a monthly record."
+  },
+  {
+   "id": "tw-jp",
+   "name": "Taiwan → Japan",
+   "zh": "台灣 → 日本",
+   "from": [
+    121.2,
+    25.1
+   ],
+   "to": [
+    139.8,
+    35.6
+   ],
+   "path": [
+    [
+     121.2,
+     25.1
+    ],
+    [
+     128,
+     29
+    ],
+    [
+     135,
+     33
+    ],
+    [
+     139.8,
+     35.6
+    ]
+   ],
+   "val": 3.67,
+   "yoy": null,
+   "note": "US$3.67B in October, a monthly record."
+  }
+ ],
+ "tickers": [
+  [
+   "ZIM",
+   "ZIM — container line"
+  ],
+  [
+   "MATX",
+   "Matson — transpacific shipping"
+  ],
+  [
+   "FDX",
+   "FedEx — air & ground freight"
+  ],
+  [
+   "UPS",
+   "UPS — parcel & freight"
+  ],
+  [
+   "BDRY",
+   "Breakwave Dry Bulk ETF — freight futures"
+  ],
+  [
+   "TW:2603",
+   "Evergreen Marine 長榮"
+  ],
+  [
+   "TW:2609",
+   "Yang Ming 陽明"
+  ],
+  [
+   "TW:2615",
+   "Wan Hai 萬海"
+  ]
+ ],
+ "sources": [
+  [
+   "IMF PortWatch — daily chokepoint transits",
+   "https://portwatch.imf.org/"
+  ],
+  [
+   "Drewry World Container Index (26 Nov 2026)",
+   "https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index-assessed-by-drewry"
+  ],
+  [
+   "Focus Taiwan — October exports",
+   "https://focustaiwan.tw/business/202611090020"
+  ],
+  [
+   "Focus Taiwan — October export orders",
+   "https://focustaiwan.tw/business/202611200021"
+  ],
+  [
+   "Marine Insight — Hormuz traffic (UKMTO, 20 Nov)",
+   "https://www.marineinsight.com/strait-hormuz-shipping-65-below-tanker-attacks/"
+  ],
+  [
+   "UANI — Iran shipping update (20 Nov)",
+   "https://www.unitedagainstnucleariran.com/node/46611"
+  ]
+ ]
+}

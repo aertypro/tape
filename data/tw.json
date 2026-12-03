@@ -1,0 +1,486 @@
+{
+ "latest": "2026-10",
+ "released": "2026-11-17",
+ "unit": "NT$ thousand",
+ "source": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+ "groups": {
+  "odm": "AI & cloud server builders",
+  "apple": "Apple supply chain",
+  "semis": "Semiconductors",
+  "comp": "AI hardware components"
+ },
+ "companies": [
+  {
+   "code": "2330",
+   "zh": "台積電",
+   "en": "TSMC",
+   "group": "semis",
+   "us": [
+    "NVDA",
+    "AAPL",
+    "AMD",
+    "AVGO",
+    "QCOM"
+   ],
+   "desc": "Foundry for nearly every leading US chip designer",
+   "adr": "TSM",
+   "series": {
+    "2025-10": 367473051,
+    "2026-09": 511857399,
+    "2026-10": 586890319
+   },
+   "ytd": {
+    "2026-10": [
+     4485617293,
+     3130436902
+    ]
+   },
+   "note": {
+    "2026-10": "因先進製程產品需求增加所致。"
+   }
+  },
+  {
+   "code": "2317",
+   "zh": "鴻海",
+   "en": "Hon Hai (Foxconn)",
+   "group": "odm",
+   "us": [
+    "AAPL",
+    "NVDA"
+   ],
+   "desc": "iPhone assembly and AI server racks",
+   "adr": null,
+   "series": {
+    "2025-10": 895708525,
+    "2026-09": 1158633235,
+    "2026-10": 1305319612
+   },
+   "ytd": {
+    "2026-10": [
+     8975092122,
+     6392673413
+    ]
+   },
+   "note": {
+    "2026-10": ""
+   }
+  },
+  {
+   "code": "2382",
+   "zh": "廣達",
+   "en": "Quanta",
+   "group": "odm",
+   "us": [
+    "NVDA",
+    "MSFT",
+    "META",
+    "GOOGL",
+    "AMZN"
+   ],
+   "desc": "AI and cloud server builder for hyperscalers",
+   "adr": null,
+   "series": {
+    "2025-10": 173195793,
+    "2026-09": 325299509,
+    "2026-10": 353250414
+   },
+   "ytd": {
+    "2026-10": [
+     3314608702,
+     1658247816
+    ]
+   },
+   "note": {
+    "2026-10": "產品組合變更"
+   }
+  },
+  {
+   "code": "3231",
+   "zh": "緯創",
+   "en": "Wistron",
+   "group": "odm",
+   "us": [
+    "NVDA",
+    "DELL"
+   ],
+   "desc": "AI server boards and systems",
+   "adr": null,
+   "series": {
+    "2025-10": 185061565,
+    "2026-09": 380806168,
+    "2026-10": 402614772
+   },
+   "ytd": {
+    "2026-10": [
+     3293450843,
+     1650643368
+    ]
+   },
+   "note": {
+    "2026-10": "主係客戶需求增加，較去年同期成長。"
+   }
+  },
+  {
+   "code": "6669",
+   "zh": "緯穎",
+   "en": "Wiwynn",
+   "group": "odm",
+   "us": [
+    "MSFT",
+    "META"
+   ],
+   "desc": "Hyperscale data-center servers",
+   "adr": null,
+   "series": {
+    "2025-10": 91264205,
+    "2026-09": 172620352,
+    "2026-10": 165131828
+   },
+   "ytd": {
+    "2026-10": [
+     1154409844,
+     749487034
+    ]
+   },
+   "note": {
+    "2026-10": "主要係客戶需求強勁"
+   }
+  },
+  {
+   "code": "2356",
+   "zh": "英業達",
+   "en": "Inventec",
+   "group": "odm",
+   "us": [
+    "GOOGL",
+    "MSFT"
+   ],
+   "desc": "Cloud servers and notebooks",
+   "adr": null,
+   "series": {
+    "2025-10": 54765655,
+    "2026-09": 98635776,
+    "2026-10": 79966204
+   },
+   "ytd": {
+    "2026-10": [
+     822227588,
+     574662904
+    ]
+   },
+   "note": {
+    "2026-10": ""
+   }
+  },
+  {
+   "code": "2376",
+   "zh": "技嘉",
+   "en": "Gigabyte",
+   "group": "odm",
+   "us": [
+    "NVDA"
+   ],
+   "desc": "AI servers and graphics cards",
+   "adr": null,
+   "series": {
+    "2025-10": 28318245,
+    "2026-09": 63099342,
+    "2026-10": 67036128
+   },
+   "ytd": {
+    "2026-10": [
+     471018560,
+     275899588
+    ]
+   },
+   "note": {
+    "2026-10": "AI訂單需求暢旺"
+   }
+  },
+  {
+   "code": "2357",
+   "zh": "華碩",
+   "en": "Asus",
+   "group": "odm",
+   "us": [
+    "NVDA",
+    "MSFT"
+   ],
+   "desc": "PCs and AI servers",
+   "adr": null,
+   "series": {
+    "2025-10": 66330479,
+    "2026-09": 97243019,
+    "2026-10": 107619902
+   },
+   "ytd": {
+    "2026-10": [
+     850051842,
+     602311324
+    ]
+   },
+   "note": {
+    "2026-10": "本月增減差異說明:主要來自AI伺服器之銷售成長。"
+   }
+  },
+  {
+   "code": "4938",
+   "zh": "和碩",
+   "en": "Pegatron",
+   "group": "apple",
+   "us": [
+    "AAPL"
+   ],
+   "desc": "iPhone and device assembly",
+   "adr": null,
+   "series": {
+    "2025-10": 117826131,
+    "2026-09": 214752761,
+    "2026-10": 188075425
+   },
+   "ytd": {
+    "2026-10": [
+     1095701534,
+     915458520
+    ]
+   },
+   "note": {
+    "2026-10": "主係客戶出貨規劃"
+   }
+  },
+  {
+   "code": "3008",
+   "zh": "大立光",
+   "en": "Largan",
+   "group": "apple",
+   "us": [
+    "AAPL"
+   ],
+   "desc": "Smartphone camera lenses",
+   "adr": null,
+   "series": {
+    "2025-10": 6288849,
+    "2026-09": 5779179,
+    "2026-10": 5845633
+   },
+   "ytd": {
+    "2026-10": [
+     50705291,
+     50218097
+    ]
+   },
+   "note": {
+    "2026-10": ""
+   }
+  },
+  {
+   "code": "2454",
+   "zh": "聯發科",
+   "en": "MediaTek",
+   "group": "semis",
+   "us": [
+    "QCOM",
+    "GOOGL"
+   ],
+   "desc": "Smartphone and custom chips (Qualcomm peer)",
+   "adr": null,
+   "series": {
+    "2025-10": 52026251,
+    "2026-09": 55399497,
+    "2026-10": 55025656
+   },
+   "ytd": {
+    "2026-10": [
+     524416565,
+     497803923
+    ]
+   },
+   "note": {
+    "2026-10": "海外子公司之營收係以當月平均匯率換算之"
+   }
+  },
+  {
+   "code": "2303",
+   "zh": "聯電",
+   "en": "UMC",
+   "group": "semis",
+   "us": [
+    "GFS",
+    "TXN"
+   ],
+   "desc": "Mature-node foundry (GlobalFoundries peer)",
+   "adr": "UMC",
+   "series": {
+    "2025-10": 21294974,
+    "2026-09": 25350431,
+    "2026-10": 25197532
+   },
+   "ytd": {
+    "2026-10": [
+     229207213,
+     197038628
+    ]
+   },
+   "note": {
+    "2026-10": ""
+   }
+  },
+  {
+   "code": "3711",
+   "zh": "日月光投控",
+   "en": "ASE Technology",
+   "group": "semis",
+   "us": [
+    "NVDA",
+    "AMD",
+    "AAPL"
+   ],
+   "desc": "Chip packaging and testing",
+   "adr": "ASX",
+   "series": {
+    "2025-10": 60231106,
+    "2026-09": 88130084,
+    "2026-10": 88615136
+   },
+   "ytd": {
+    "2026-10": [
+     697501969,
+     527703579
+    ]
+   },
+   "note": {
+    "2026-10": ""
+   }
+  },
+  {
+   "code": "2308",
+   "zh": "台達電",
+   "en": "Delta Electronics",
+   "group": "comp",
+   "us": [
+    "NVDA",
+    "VRT"
+   ],
+   "desc": "Data-center power and cooling",
+   "adr": null,
+   "series": {
+    "2025-10": 57383550,
+    "2026-09": 65399563,
+    "2026-10": 74666163
+   },
+   "ytd": {
+    "2026-10": [
+     614333699,
+     450655619
+    ]
+   },
+   "note": {
+    "2026-10": ""
+   }
+  },
+  {
+   "code": "3017",
+   "zh": "奇鋐",
+   "en": "Asia Vital Components",
+   "group": "comp",
+   "us": [
+    "NVDA"
+   ],
+   "desc": "Thermal solutions for AI servers",
+   "adr": null,
+   "series": {
+    "2025-10": 16451489,
+    "2026-09": 21018128,
+    "2026-10": 22102758
+   },
+   "ytd": {
+    "2026-10": [
+     179351016,
+     108315849
+    ]
+   },
+   "note": {
+    "2026-10": "因客戶需求增加,使營收成長"
+   }
+  },
+  {
+   "code": "2368",
+   "zh": "金像電",
+   "en": "Gold Circuit",
+   "group": "comp",
+   "us": [
+    "NVDA",
+    "ANET"
+   ],
+   "desc": "PCBs for AI servers and switches",
+   "adr": null,
+   "series": {
+    "2025-10": 5626636,
+    "2026-09": 9319805,
+    "2026-10": 9912991
+   },
+   "ytd": {
+    "2026-10": [
+     83291721,
+     49028562
+    ]
+   },
+   "note": {
+    "2026-10": "接單量增加"
+   }
+  },
+  {
+   "code": "3037",
+   "zh": "欣興",
+   "en": "Unimicron",
+   "group": "comp",
+   "us": [
+    "NVDA",
+    "AMD",
+    "INTC"
+   ],
+   "desc": "Chip substrates",
+   "adr": null,
+   "series": {
+    "2025-10": 11327098,
+    "2026-09": 18650679,
+    "2026-10": 18986087
+   },
+   "ytd": {
+    "2026-10": [
+     151972195,
+     107877094
+    ]
+   },
+   "note": {
+    "2026-10": "產能及客戶需求增加"
+   }
+  },
+  {
+   "code": "2345",
+   "zh": "智邦",
+   "en": "Accton",
+   "group": "comp",
+   "us": [
+    "AMZN",
+    "ANET"
+   ],
+   "desc": "Data-center network switches",
+   "adr": null,
+   "series": {
+    "2025-10": 23364628,
+    "2026-09": 40398562,
+    "2026-10": 44662669
+   },
+   "ytd": {
+    "2026-10": [
+     331064814,
+     199666550
+    ]
+   },
+   "note": {
+    "2026-10": "客戶需求增加"
+   }
+  }
+ ]
+}

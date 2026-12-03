@@ -1,0 +1,77 @@
+name: Update data and deploy
+
+on:
+  schedule:
+    - cron: "35 22 * * 1-5"   # weekdays 22:35 UTC, after the US close (5:35 pm EST / 6:35 pm EDT)
+    - cron: "10 15 * * 5"     # Fridays 15:10 UTC: chokepoint traffic (IMF PortWatch)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: What to refresh before deploying
+        type: choice
+        options: [daily, shipping, build-only]
+        default: daily
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tape-site
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+      - name: Daily data
+        if: github.event.schedule == '35 22 * * 1-5' || inputs.job == 'daily'
+        env:
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python -m pipeline.run daily || echo "::warning::Every daily source failed; previous data kept."
+      - name: Shipping data
+        if: github.event.schedule == '10 15 * * 5' || inputs.job == 'shipping'
+        run: python -m pipeline.run shipping || echo "::warning::PortWatch update failed; previous data kept."
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No data changes"; exit 0; fi
+          git commit -m "data: refresh $(date -u +%Y-%m-%d)"
+          git push
+
+  deploy:
+    needs: update
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site
+        run: python tools/build_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

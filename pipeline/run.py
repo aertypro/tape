@@ -128,8 +128,29 @@ def step_fx(quotes):
     return True
 
 
-def step_yields():
-    y = S.fetch_treasury()
+def step_yields(av_fallback=False):
+    """US Treasury first; then FRED (if keyed); then Alpha Vantage (3 calls, only if budget is left)."""
+    y = None
+    try:
+        y = S.fetch_treasury()
+        src = "US Treasury"
+    except Exception as e:
+        log("treasury failed:", repr(e))
+    if not y or not y.get("10year"):
+        try:
+            f = {m: S.fred_series(sid) for m, sid in (("2year", "DGS2"), ("10year", "DGS10"), ("30year", "DGS30"))}
+            if all(f.values()):
+                y, src = f, "FRED"
+        except Exception as e:
+            log("fred yields failed:", repr(e))
+    if (not y or not y.get("10year")) and av_fallback:
+        if S.av_calls[0] > 22:
+            log("yields: no Alpha Vantage calls left for the fallback")
+            return False
+        y, src = S.av_yields(), "Alpha Vantage"
+    if not y or not y.get("10year"):
+        return False
+    log("yields from", src)
     for m, rows in y.items():
         write_json(f"av/yield_{m}.json", {"name": f"Treasury {m} (US Treasury par yield curve)", "interval": "daily", "unit": "percent",
                                            "data": [{"date": d, "value": f"{v:.2f}"} for d, v in rows[:400]]})
@@ -275,6 +296,9 @@ def run_daily():
     attempt("yields", step_yields)
     attempt("movers", step_movers)
     attempt("fundamentals", step_fundamentals, state, quotes)
+    if not results["yields"]:
+        attempt("yields", step_yields, True)  # Alpha Vantage fallback, using calls left over
+    log("Alpha Vantage calls used:", S.av_calls[0])
 
     hist["asof"] = today_utc()
     write_json("history.json", hist)

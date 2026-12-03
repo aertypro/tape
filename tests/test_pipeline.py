@@ -114,6 +114,9 @@ class DailyRun(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         shutil.copytree(ROOT / "data", self.tmp / "data")
+        for f in ("state.json", "quotes.csv", "meta.json"):  # start from a clean seed, not the live data
+            (self.tmp / "data" / f).unlink(missing_ok=True)
+        (self.tmp / "data" / "history.json").write_text('{"series": {}}')
         self.patches = [mock.patch.object(common, "DATA", self.tmp / "data"), mock.patch.object(run, "DATA", self.tmp / "data"),
                         mock.patch.object(run.time, "sleep", lambda s: None),
                         mock.patch.dict(os.environ, {"ALPHAVANTAGE_API_KEY": "x", "SEC_USER_AGENT": "test test@example.com"})]

@@ -7,6 +7,7 @@ import csv
 import io
 import os
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -21,16 +22,32 @@ class AVError(Exception):
     pass
 
 
+_last_av = [0.0]
+av_calls = [0]  # calls made this run (free key: 25 a day)
+AV_GAP = 2.0  # seconds between calls; the free tier allows about 1 per second
+
+
 def av(function, **params):
     key = os.environ.get("ALPHAVANTAGE_API_KEY")
     if not key:
         raise AVError("ALPHAVANTAGE_API_KEY is not set")
     q = dict(function=function, apikey=key, datatype="json", **params)
-    p = get_json(AV_URL + "?" + urllib.parse.urlencode(q))
-    msg = p.get("Information") or p.get("Note") or p.get("Error Message") if isinstance(p, dict) else None
-    if msg:
-        raise AVError(msg[:200])
-    return p
+    for attempt in range(2):
+        wait = _last_av[0] + AV_GAP - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            av_calls[0] += 1
+            p = get_json(AV_URL + "?" + urllib.parse.urlencode(q))
+        finally:
+            _last_av[0] = time.time()
+        msg = (p.get("Information") or p.get("Note") or p.get("Error Message")) if isinstance(p, dict) else None
+        if msg and "per second" in msg and attempt == 0:
+            time.sleep(5)  # burst limit: wait and retry once
+            continue
+        if msg:
+            raise AVError(msg[:200])
+        return p
 
 
 def parse_av_daily(p):
@@ -96,9 +113,30 @@ def parse_av_estimates(p, today=None):
 
 
 # ---------------------------------------------------------------- US Treasury (public domain)
-def treasury_url(year):
-    return ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
-            f"{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
+TREASURY_BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+BROWSER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+           "Accept": "text/csv,text/plain,*/*"}
+
+
+def treasury_urls(year):
+    return [TREASURY_BASE + f"{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv",
+            TREASURY_BASE + f"{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&submit=time+series+1",
+            TREASURY_BASE + f"all/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}"]
+
+
+def treasury_text(year):
+    last = None
+    for u in treasury_urls(year):
+        for headers in (None, BROWSER):
+            try:
+                t = http_get(u, headers=headers, tries=1).decode("utf-8-sig")
+                if t.lstrip().startswith('"Date"') or t.lstrip().startswith("Date"):
+                    return t
+                last = ValueError("not CSV from " + u)
+            except Exception as e:
+                last = e
+                log("treasury", u.split("?")[0][-30:], "->", e)
+    raise last
 
 
 def parse_treasury_csv(text):
@@ -121,9 +159,9 @@ def parse_treasury_csv(text):
 
 def fetch_treasury():
     y = datetime.now(timezone.utc).year
-    res = parse_treasury_csv(http_get(treasury_url(y)).decode("utf-8-sig"))
+    res = parse_treasury_csv(treasury_text(y))
     if len(res["10year"]) < 30:
-        prev = parse_treasury_csv(http_get(treasury_url(y - 1)).decode("utf-8-sig"))
+        prev = parse_treasury_csv(treasury_text(y - 1))
         for k in res:
             res[k] = sorted(set(res[k]) | set(prev[k]), reverse=True)
     return res
@@ -191,6 +229,25 @@ def fred_last_two(series_id):
     obs = get_json("https://api.stlouisfed.org/fred/series/observations?" + q).get("observations", [])
     vals = [(o["date"], num(o["value"])) for o in obs if num(o.get("value")) is not None]
     return vals[:2] if len(vals) >= 2 else None
+
+
+def fred_series(series_id, n=400):
+    """-> [(date, value)] newest first, or None without FRED_API_KEY."""
+    key = os.environ.get("FRED_API_KEY")
+    if not key:
+        return None
+    q = urllib.parse.urlencode(dict(series_id=series_id, api_key=key, file_type="json", sort_order="desc", limit=n))
+    obs = get_json("https://api.stlouisfed.org/fred/series/observations?" + q).get("observations", [])
+    return [(o["date"], num(o["value"])) for o in obs if num(o.get("value")) is not None]
+
+
+def av_yields():
+    """Fallback: Alpha Vantage TREASURY_YIELD (3 calls)."""
+    out = {}
+    for m in ("2year", "10year", "30year"):
+        p = av("TREASURY_YIELD", interval="daily", maturity=m)
+        out[m] = [(r["date"], num(r["value"])) for r in p.get("data", [])[:400] if num(r.get("value")) is not None]
+    return out
 
 
 # ---------------------------------------------------------------- IMF PortWatch (ArcGIS FeatureServer)

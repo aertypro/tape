@@ -76,28 +76,30 @@
  "note": "Prices are end-of-day closes (Alpha Vantage). Trailing EPS, shares, revenue, margins, cash and debt come from SEC XBRL filings; forward EPS from Alpha Vantage estimates (usually non-GAAP). Check filings before relying on a single figure.",
  "fund": {
   "AMD": {
-   "asof": "2026-12-02",
-   "period": "Q3 2026 · 10-Q 4 Nov",
-   "rev_ttm": 45436000000.0,
-   "q_rev": 13377000000.0,
-   "q_rev_ly": 9246000000.0,
-   "gp_ttm": 24406000000.0,
-   "oi_ttm": 8050000000.0,
-   "ebitda_ttm": 10871000000.0,
-   "cash": 15776000000.0,
-   "debt": 7079000000.0,
+   "asof": "2026-12-03",
+   "period": "Q3 FY2026 · 10-Q 4 Nov",
+   "rev_ttm": 45436000000,
+   "q_rev": 13377000000,
+   "q_rev_ly": 9246000000,
+   "gp_ttm": 24406000000,
+   "oi_ttm": 8050000000,
+   "ebitda_ttm": 8272000000,
+   "cash": 15776000000,
+   "debt": 7079000000,
    "eps_fwd": 17.607,
    "eps_fwd_30d": 15.856,
    "fwd_label": "FY Dec 2027",
    "est_up30": 35.0,
    "est_down30": 3.0,
    "est_n": 49.0,
-   "note": "EBITDA uses trailing operating income plus FY2025 depreciation and amortization (quarterly D&A not tagged). Debt excludes any current portion not tagged in the latest 10-Q.",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
    "src": [
-    "https://data.sec.gov/api/xbrl/companyconcept/CIK0000002488/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json",
+    "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
    ],
-   "est_asof": "2026-12-03"
+   "est_asof": "2026-12-03",
+   "eps_ttm": 4.6,
+   "shares": 1640087251
   },
   "AVGO": {
    "eps_fwd": 19.3265,
@@ -106,7 +108,231 @@
    "est_down30": 0.0,
    "est_n": 50.0,
    "fwd_label": "FY Oct 2027",
+   "est_asof": "2026-12-03",
+   "rev_ttm": 89104000000,
+   "q_rev": 29591000000,
+   "q_rev_ly": 15952000000,
+   "gp_ttm": 61277000000,
+   "oi_ttm": 42814000000,
+   "ebitda_ttm": null,
+   "eps_ttm": 7.84,
+   "cash": 23975000000,
+   "debt": 59419000000,
+   "shares": 4773629865,
+   "period": "Q3 FY2026 · 10-Q 10 Sep",
+   "note": "D&A = depreciation + intangible amortization.",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "NVDA": {
+   "rev_ttm": 10918000000,
+   "q_rev": 3105000000,
+   "q_rev_ly": 2205000000,
+   "gp_ttm": 6768000000,
+   "oi_ttm": 2846000000,
+   "ebitda_ttm": 5689000000,
+   "eps_ttm": 4.52,
+   "cash": 22443000000,
+   "debt": 33366000000,
+   "shares": 24100000000,
+   "period": "FY FY2022 · 10-K 18 Mar",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "MRVL": {
+   "rev_ttm": 10531000000,
+   "q_rev": 3155200000,
+   "q_rev_ly": 2074500000,
+   "gp_ttm": 5531600000,
+   "oi_ttm": 1847400000,
+   "ebitda_ttm": 2152300000,
+   "eps_ttm": 1.57,
+   "cash": 3922000000,
+   "debt": 4964700000,
+   "shares": 878200000,
+   "period": "Q3 FY2027 · 10-Q 1 Dec",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ],
+   "eps_fwd": 7.3784,
+   "eps_fwd_30d": 7.329,
+   "est_up30": 26.0,
+   "est_down30": 1.0,
+   "est_n": 41.0,
+   "fwd_label": "FY Jan 2028",
    "est_asof": "2026-12-03"
+  },
+  "QCOM": {
+   "rev_ttm": 43120000000,
+   "q_rev": 10322000000,
+   "q_rev_ly": 11271000000,
+   "gp_ttm": 22898000000,
+   "oi_ttm": 8658000000,
+   "ebitda_ttm": 10288000000,
+   "eps_ttm": 12.7,
+   "cash": 7681000000,
+   "debt": 12620000000,
+   "shares": 1070000000,
+   "period": "FY FY2026 · 10-K 4 Nov",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ],
+   "eps_fwd": 9.6237,
+   "eps_fwd_30d": 10.1802,
+   "est_up30": 6.0,
+   "est_down30": 21.0,
+   "est_n": 30.0,
+   "fwd_label": "FY Sep 2027",
+   "est_asof": "2026-12-03"
+  },
+  "INTC": {
+   "rev_ttm": 59892000000,
+   "q_rev": 16513000000,
+   "q_rev_ly": 13653000000,
+   "gp_ttm": 23895000000,
+   "oi_ttm": 1762000000,
+   "ebitda_ttm": 1962000000,
+   "eps_ttm": -2.39,
+   "cash": 54005000000,
+   "debt": 50134000000,
+   "shares": 5315000000,
+   "period": "Q3 FY2026 · 10-Q 30 Oct",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ],
+   "eps_fwd": 1.7898,
+   "eps_fwd_30d": 2.1275,
+   "est_up30": 5.0,
+   "est_down30": 35.0,
+   "est_n": 46.0,
+   "fwd_label": "FY Dec 2027",
+   "est_asof": "2026-12-03"
+  },
+  "TSM": {
+   "note": "No US-GAAP XBRL data (foreign filer reporting under IFRS, often not in USD); reported fields left empty.",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "MU": {
+   "rev_ttm": 133188000000,
+   "q_rev": 54229000000,
+   "q_rev_ly": 11315000000,
+   "gp_ttm": 107504000000,
+   "oi_ttm": 99340000000,
+   "ebitda_ttm": 108843000000,
+   "eps_ttm": 74.33,
+   "cash": 43434000000,
+   "debt": 2792000000,
+   "shares": 1131423212,
+   "period": "FY FY2026 · 10-K 9 Oct",
+   "note": "",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "ASML": {
+   "note": "Revenue not found in XBRL filings.",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "DELL": {
+   "rev_ttm": 151197000000,
+   "q_rev": 46971000000,
+   "q_rev_ly": 29776000000,
+   "gp_ttm": 29935000000,
+   "oi_ttm": 14252000000,
+   "ebitda_ttm": 17281000000,
+   "eps_ttm": 17.19,
+   "cash": 11569000000,
+   "debt": 34466000000,
+   "period": "Q2 FY2027 · 10-Q 8 Sep",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "SMCI": {
+   "rev_ttm": 53991114000,
+   "q_rev": 19945832000,
+   "q_rev_ly": 5017790000,
+   "gp_ttm": 6300921000,
+   "oi_ttm": 4652723000,
+   "ebitda_ttm": 4708422000,
+   "eps_ttm": 4.75,
+   "cash": 6912596000,
+   "debt": null,
+   "shares": 659227367,
+   "period": "Q1 FY2027 · 10-Q 6 Nov",
+   "note": "",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "HPE": {
+   "rev_ttm": 41871000000,
+   "q_rev": 12213000000,
+   "q_rev_ly": 9136000000,
+   "gp_ttm": null,
+   "oi_ttm": 2602000000,
+   "ebitda_ttm": 5339000000,
+   "eps_ttm": 1.94,
+   "cash": 6216000000,
+   "debt": 19480000000,
+   "shares": 1327464779,
+   "period": "Q3 FY2026 · 10-Q 3 Sep",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
+  },
+  "ANET": {
+   "rev_ttm": 11890100000,
+   "q_rev": 3657600000,
+   "q_rev_ly": 2308300000,
+   "gp_ttm": 7476600000,
+   "oi_ttm": 5211100000,
+   "ebitda_ttm": 5283700000,
+   "eps_ttm": 3.71,
+   "cash": 14359000000,
+   "debt": null,
+   "shares": 1263402335,
+   "period": "Q3 FY2026 · 10-Q 4 Nov",
+   "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
+   "asof": "2026-12-03",
+   "src": [
+    "SEC EDGAR XBRL companyfacts",
+    "Alpha Vantage EARNINGS_ESTIMATES"
+   ]
   }
  }
 }

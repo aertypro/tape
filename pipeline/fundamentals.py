@@ -71,9 +71,9 @@ def _dedupe(items):
 def quarters(fx, concepts, unit="USD"):
     """Discrete quarterly values [(start, end, val)] ascending, deriving Q4 = FY - (Q1+Q2+Q3).
 
-    Tries each concept in order and uses the first that has a value within the last ~200 days
-    of the newest filing for any concept.
+    Of the candidate concepts, uses the one whose latest quarter is most recent.
     """
+    best = ([], None)
     for concept in concepts:
         items = _dedupe([i for i in _units(fx, concept, unit) if i.get("start")])
         if not items:
@@ -86,9 +86,10 @@ def quarters(fx, concepts, unit="USD"):
                 last_end = max(qe for _, qe, _ in inside)
                 q[(last_end, e)] = v - sum(qv for _, _, qv in inside)
         out = sorted((s, e, v) for (s, e), v in q.items())
-        if out:
-            return out, concept
-    return [], None
+        # Companies switch concepts over the years: use the one with the most recent quarter.
+        if out and (not best[0] or out[-1][1] > best[0][-1][1]):
+            best = (out, concept)
+    return best
 
 
 def ttm(qs):

@@ -49,9 +49,10 @@ The free key allows 25 calls a day. `pipeline/config.json` spends at most 24:
 | Use | Calls/day |
 |---|---|
 | `daily_tickers` (index ETFs and the most-watched names), every day | 10 |
-| `rotating_tickers`, 10 a day in turn, so each refreshes every ~3–4 trading days | 10 |
+| `rotating_tickers`, 7 a day in turn, so each refreshes about once a week | 7 |
 | Forward EPS estimates for comps, 3 companies a day in turn | 3 |
 | Top gainers/losers | 1 |
+| Treasury yields, only when treasury.gov blocks the runner (it currently does) | 3 |
 
 Each price row shows its own trading date, so a rotated ticker is never presented as today's close. Edit the lists in `pipeline/config.json` to change coverage.
 

@@ -1,8 +1,8 @@
 {
-  "_comment": "Edit tickers here. Alpha Vantage's free key allows 25 calls a day; the budget below spends at most 24.",
+  "_comment": "Edit tickers here. Alpha Vantage's free key allows 25 calls a day; the budget below spends at most 24 (21 planned + 3 held back for Treasury yields if the Treasury site is unreachable).",
   "av_budget": {
     "daily_prices": 10,
-    "rotating_prices": 10,
+    "rotating_prices": 7,
     "estimates": 3,
     "movers": 1
   },

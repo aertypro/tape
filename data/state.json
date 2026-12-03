@@ -1,13 +1,13 @@
 {
- "rot_idx": 20,
- "est_idx": 6,
- "last_run": "2026-12-03T02:17:43+00:00",
+ "rot_idx": 27,
+ "est_idx": 9,
+ "last_run": "2026-12-03T02:21:07+00:00",
  "last_results": {
   "prices": true,
   "indices": false,
   "taiwan": true,
   "fx": true,
-  "yields": false,
+  "yields": true,
   "movers": true,
   "fundamentals": true
  }

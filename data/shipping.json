@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-04",
- "window": "23 Nov 2026 – 29 Nov 2026 vs 23 Nov 2025 – 29 Nov 2025 (daily averages)",
+ "asof": "2026-12-12",
+ "window": "30 Nov 2026 – 6 Dec 2026 vs 30 Nov 2025 – 6 Dec 2025 (daily averages)",
  "chokepoints": [
   {
    "id": "cp1",
@@ -9,14 +9,14 @@
    "lat": 30.59,
    "lon": 32.44,
    "wk": [
-    42.1,
-    13.7,
-    14.0
+    47.6,
+    16.6,
+    14.6
    ],
    "ly": [
-    42.9,
-    9.0,
-    15.6
+    42.0,
+    8.4,
+    15.3
    ],
    "status": "normal",
    "note": "Container transits are up about a third on a year ago while total traffic is slightly down: some container lines appear to be returning to the Red Sea route."
@@ -28,14 +28,14 @@
    "lat": 9.12,
    "lon": -79.77,
    "wk": [
-    27.0,
-    7.9,
-    11.3
+    27.9,
+    7.6,
+    12.7
    ],
    "ly": [
-    33.3,
-    7.9,
-    14.1
+    33.7,
+    7.3,
+    13.6
    ],
    "status": "reduced",
    "note": "Down about a fifth on a year ago, mostly fewer tankers. Container transits are steady."
@@ -47,14 +47,14 @@
    "lat": 41.17,
    "lon": 29.09,
    "wk": [
-    43.4,
-    4.4,
-    13.4
+    35.6,
+    6.1,
+    10.0
    ],
    "ly": [
-    103.6,
-    10.6,
-    23.7
+    93.7,
+    11.0,
+    22.7
    ],
    "status": "severe",
    "note": "Traffic roughly halved from a year ago."
@@ -66,14 +66,14 @@
    "lat": 12.79,
    "lon": 43.35,
    "wk": [
-    25.4,
-    6.7,
-    7.7
+    30.0,
+    5.4,
+    9.9
    ],
    "ly": [
-    37.4,
-    6.1,
-    13.0
+    37.9,
+    8.1,
+    11.0
    ],
    "status": "reduced",
    "note": "Down about a third, mostly tankers. Houthi threats around the strait remain a risk to Red Sea shipping."
@@ -85,14 +85,14 @@
    "lat": 1.52,
    "lon": 102.67,
    "wk": [
-    214.3,
-    59.9,
-    71.1
+    219.1,
+    58.9,
+    72.0
    ],
    "ly": [
-    228.0,
-    60.4,
-    81.1
+    239.7,
+    62.7,
+    85.4
    ],
    "status": "normal",
    "note": "Near normal. The main Asia–Europe and Gulf–Asia artery."
@@ -104,14 +104,14 @@
    "lat": 26.3,
    "lon": 56.86,
    "wk": [
-    1.7,
-    0.1,
+    2.7,
+    0.3,
     0.4
    ],
    "ly": [
-    54.4,
-    10.0,
-    28.9
+    55.6,
+    8.4,
+    31.6
    ],
    "status": "severe",
    "note": "Tracked transits are almost zero, but this understates real traffic: many tankers cross with their AIS transponders off, often escorted. Shipping groups put traffic roughly 65% below pre-conflict levels. The US–Iran conflict began 28 Feb 2026."
@@ -123,14 +123,14 @@
    "lat": -34.93,
    "lon": 20.88,
    "wk": [
-    71.4,
-    11.3,
-    14.9
+    69.1,
+    10.0,
+    16.6
    ],
    "ly": [
-    94.1,
-    21.3,
-    19.7
+    85.0,
+    19.9,
+    16.3
    ],
    "status": "reduced",
    "note": "Down about a quarter, with container ships down almost half: consistent with fewer Asia–Europe diversions around Africa."
@@ -142,14 +142,14 @@
    "lat": 35.94,
    "lon": -5.75,
    "wk": [
-    135.9,
-    32.4,
-    38.9
+    134.7,
+    34.3,
+    38.6
    ],
    "ly": [
-    133.7,
-    30.9,
-    47.0
+    135.4,
+    32.3,
+    47.1
    ],
    "status": "normal",
    "note": "Normal."
@@ -161,14 +161,14 @@
    "lat": 51.03,
    "lon": 1.51,
    "wk": [
-    174.0,
-    37.9,
-    58.4
+    177.3,
+    36.1,
+    58.6
    ],
    "ly": [
-    173.9,
-    36.4,
-    59.4
+    160.3,
+    29.9,
+    60.6
    ],
    "status": "normal",
    "note": "Normal."
@@ -180,14 +180,14 @@
    "lat": 24.72,
    "lon": 119.83,
    "wk": [
-    223.0,
-    83.6,
-    47.7
+    234.9,
+    91.3,
+    49.4
    ],
    "ly": [
-    224.9,
+    223.6,
     86.0,
-    50.9
+    45.6
    ],
    "status": "normal",
    "note": "Normal. One of the busiest container corridors in the world."
@@ -199,17 +199,18 @@
    "lat": 34.13,
    "lon": 129.21,
    "wk": [
-    187.0,
-    49.4,
-    52.1
+    198.6,
+    52.7,
+    52.7
    ],
    "ly": [
-    222.0,
-    51.6,
-    61.4
+    209.9,
+    50.7,
+    55.3
    ],
-   "status": "reduced",
-   "note": "Down about a sixth on a year ago, mostly tankers."
+   "status": "normal",
+   "note": "199 transits a day in the latest week vs 210 a year earlier (-5%). Automated from IMF PortWatch AIS counts; check news for causes.",
+   "note_auto": true
   },
   {
    "id": "cp14",
@@ -218,14 +219,14 @@
    "lat": 20.49,
    "lon": 121.35,
    "wk": [
-    93.6,
-    9.9,
-    30.1
+    110.1,
+    13.6,
+    34.7
    ],
    "ly": [
-    72.3,
-    10.1,
-    22.0
+    84.9,
+    10.3,
+    26.3
    ],
    "status": "normal",
    "note": "Up about half on a year ago: some traffic appears to be routing east of Taiwan."

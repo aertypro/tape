@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-11",
+ "asof": "2026-12-12",
  "groups": [
   {
    "name": "AI accelerators & CPUs",
@@ -76,7 +76,7 @@
  "note": "Prices are end-of-day closes (Alpha Vantage). Trailing EPS, shares, revenue, margins, cash and debt come from SEC XBRL filings; forward EPS from Alpha Vantage estimates (usually non-GAAP). Check filings before relying on a single figure.",
  "fund": {
   "AMD": {
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "period": "Q3 FY2026 · 10-Q 4 Nov",
    "rev_ttm": 45436000000,
    "q_rev": 13377000000,
@@ -121,7 +121,7 @@
    "shares": 4773629865,
    "period": "Q3 FY2026 · 10-Q 10 Sep",
    "note": "D&A = depreciation + intangible amortization.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -140,7 +140,7 @@
    "shares": 24000000000,
    "period": "Q3 FY2027 · 10-Q 9 Dec",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -166,7 +166,7 @@
    "shares": 878200000,
    "period": "Q3 FY2027 · 10-Q 1 Dec",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -192,7 +192,7 @@
    "shares": 1070000000,
    "period": "FY FY2026 · 10-K 4 Nov",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -218,7 +218,7 @@
    "shares": 5315000000,
    "period": "Q3 FY2026 · 10-Q 30 Oct",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -233,7 +233,7 @@
   },
   "TSM": {
    "note": "No US-GAAP XBRL data (foreign filer reporting under IFRS, often not in USD); reported fields left empty.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -259,7 +259,7 @@
    "shares": 1131423212,
    "period": "FY FY2026 · 10-K 9 Oct",
    "note": "",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -274,7 +274,7 @@
   },
   "ASML": {
    "note": "Revenue not found in XBRL filings.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -299,7 +299,7 @@
    "debt": 37697000000,
    "period": "Q3 FY2027 · 10-Q 8 Dec",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -325,7 +325,7 @@
    "shares": 659227367,
    "period": "Q1 FY2027 · 10-Q 6 Nov",
    "note": "",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -351,7 +351,7 @@
    "shares": 1327464779,
    "period": "Q3 FY2026 · 10-Q 3 Sep",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged). Revenue concept: Revenues.",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
@@ -377,7 +377,7 @@
    "shares": 1263402335,
    "period": "Q3 FY2026 · 10-Q 4 Nov",
    "note": "EBITDA uses latest annual D&A (quarterly D&A not tagged).",
-   "asof": "2026-12-11",
+   "asof": "2026-12-12",
    "src": [
     "SEC EDGAR XBRL companyfacts",
     "Alpha Vantage EARNINGS_ESTIMATES"
